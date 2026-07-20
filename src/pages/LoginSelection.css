@@ -1,0 +1,355 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+/* =========================
+PAGE
+========================= */
+
+.selection-page{
+  min-height:100vh;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  padding:40px 20px;
+
+  background:linear-gradient(
+    -45deg,
+    #667eea,
+    #764ba2,
+    #ff6b6b,
+    #feca57
+  );
+
+  background-size:400% 400%;
+  animation:gradientBG 10s ease infinite;
+}
+/* =========================
+CONTAINER
+========================= */
+
+.selection-container{
+
+  width:100%;
+  max-width:1100px;
+
+  text-align:center;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+
+}
+
+/* =========================
+LOGO
+========================= */
+
+.logo-circle{
+
+  width:120px;
+  height:120px;
+
+  margin:auto;
+
+  border-radius:50%;
+
+  overflow:hidden;   /* important */
+
+  background:rgba(255,255,255,0.2);
+
+  backdrop-filter:blur(15px);
+
+  border:1px solid rgba(255,255,255,0.3);
+
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+
+  box-shadow:
+  0 10px 30px rgba(0,0,0,0.25);
+
+
+  animation:floatLogo 3s ease-in-out infinite;
+
+}
+
+
+
+.logo-circle img{
+
+  width:130px;
+  height:130px;
+
+  object-fit:contain;
+
+  border-radius:120%;
+
+  animation:logoFlip 1s ease-out 0.2s 1 both;
+
+  transform-style:preserve-3d;
+
+}
+
+
+
+@keyframes logoFlip{
+
+  0%{
+
+    transform:
+    perspective(400px)
+    rotateY(0deg);
+
+  }
+
+
+  100%{
+
+    transform:
+    perspective(400px)
+    rotateY(360deg);
+
+  }
+
+}
+/* =========================
+HEADINGS
+========================= */
+
+.brand-name{
+  color:white;
+  font-size:3.8rem;
+  font-weight:800;
+  margin-top:10px;
+
+  text-shadow:
+    0 4px 15px rgba(0,0,0,0.25);
+}
+
+.tagline{
+  color:white;
+  font-size:18px;
+  font-weight:600;
+  margin-top:5px;
+}
+
+.welcome{
+  color:white;
+  margin-top:12px;
+  font-size:2.4rem;
+}
+
+.subtitle{
+  color:white;
+  margin-top:10px;
+  margin-bottom:40px;
+  font-size:1.1rem;
+}
+
+/* =========================
+CARDS
+========================= */
+
+.cards-container{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  gap:60px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+
+.role-card{
+  width:320px;
+  padding:35px;
+
+  background:rgba(255,255,255,0.18);
+
+  backdrop-filter:blur(15px);
+
+  border-radius:25px;
+
+  border:1px solid rgba(255,255,255,0.25);
+
+  box-shadow:0 8px 25px rgba(0,0,0,0.2);
+
+  cursor:pointer;
+
+  transition:0.4s ease;
+}
+
+.role-card:hover{
+  transform:scale(1.03);
+
+  background:rgba(255,255,255,0.28);
+
+  box-shadow:
+    0 20px 40px rgba(0,0,0,0.3);
+}
+
+/* =========================
+ICONS
+========================= */
+
+.role-icon{
+  width:90px;
+  height:90px;
+
+  margin:auto auto 20px;
+
+  border-radius:50%;
+
+  background:rgba(255,255,255,0.25);
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  color:white;
+
+  font-size:35px;
+
+  transition:1s;
+
+  animation:floatIcon 3s ease-in-out infinite;
+}
+
+.role-card:hover .role-icon{
+  transform:rotate(360deg);
+}
+
+/* =========================
+CARD TEXT
+========================= */
+
+.role-card h3{
+  color:white;
+  font-size:2rem;
+  margin-bottom:10px;
+}
+
+.role-card p{
+  color:white;
+  opacity:0.95;
+  line-height:1.7;
+  margin-bottom:25px;
+}
+
+/* =========================
+BUTTON
+========================= */
+
+.role-card button{
+  padding:14px 35px;
+
+  border:none;
+  border-radius:50px;
+
+  background:#feca57;
+
+  color:white;
+  font-size:16px;
+  font-weight:700;
+
+  cursor:pointer;
+
+  transition:0.3s;
+}
+
+.role-card button:hover{
+  background:#fdbb3f;
+  transform:translateY(-2px);
+}
+
+/* =========================
+FOOTER
+========================= */
+
+footer{
+  margin-top:50px;
+  color:white;
+  font-size:15px;
+  font-weight:500;
+}
+
+/* =========================
+ANIMATIONS
+========================= */
+
+@keyframes gradientBG{
+  0%{
+    background-position:0% 50%;
+  }
+  50%{
+    background-position:100% 50%;
+  }
+  100%{
+    background-position:0% 50%;
+  }
+}
+
+@keyframes floatLogo{
+  0%{
+    transform:translateY(0);
+  }
+  50%{
+    transform:translateY(-10px);
+  }
+  100%{
+    transform:translateY(0);
+  }
+}
+
+@keyframes floatIcon{
+  0%{
+    transform:translateY(0);
+  }
+  50%{
+    transform:translateY(-10px);
+  }
+  100%{
+    transform:translateY(0);
+  }
+}
+
+/* =========================
+MOBILE
+========================= */
+
+@media(max-width:768px){
+
+  .logo-circle{
+    width:130px;
+    height:130px;
+  }
+
+  .brand-name{
+    font-size:2.5rem;
+  }
+
+  .welcome{
+    font-size:1.8rem;
+  }
+
+  .cards-container{
+    flex-direction:column;
+    align-items:center;
+    gap:30px;
+  }
+
+  .role-card{
+    width:100%;
+    max-width:350px;
+  }
+}

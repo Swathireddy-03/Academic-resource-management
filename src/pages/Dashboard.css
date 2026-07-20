@@ -1,0 +1,209 @@
+/* =========================
+FACULTY DASHBOARD
+========================= */
+
+.dashboard-container {
+
+  min-height: 100vh;
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  padding-top: 80px;
+  padding-bottom: 40px;
+
+  background:
+  linear-gradient(
+    -45deg,
+    #667eea,
+    #764ba2,
+    #ff6b6b,
+    #feca57
+  );
+
+  background-size: 400% 400%;
+
+  animation: gradientBG 10s ease infinite;
+}
+
+/* TITLE */
+
+.dashboard-container h1 {
+
+  color: white;
+
+  font-size: 3.5rem;
+
+  margin-bottom: 40px;
+
+  text-align: center;
+
+  text-shadow:
+  2px 3px 10px rgba(0,0,0,0.3);
+}
+
+
+/* MENU GRID */
+
+.dashboard-menu {
+
+  display: grid;
+
+  grid-template-columns:
+  repeat(2, 250px);
+
+  gap: 25px;
+
+  margin-top: 20px;
+}
+
+
+/* MENU BUTTONS */
+
+.menu-btn {
+
+  padding: 22px;
+
+  border: none;
+
+  border-radius: 20px;
+
+  background:
+  rgba(255,255,255,0.18);
+
+  backdrop-filter: blur(12px);
+
+  color: white;
+
+  font-size: 20px;
+
+  font-weight: bold;
+
+  cursor: pointer;
+
+  transition: .3s ease;
+
+  box-shadow:
+  0 8px 25px rgba(0,0,0,0.2);
+}
+
+
+.menu-btn:hover {
+
+  transform:
+  translateY(-8px)
+  scale(1.05);
+
+  background:
+  rgba(255,255,255,0.3);
+}
+
+
+/* LOGOUT BUTTON */
+
+.logout-btn {
+
+  grid-column: span 2;
+
+  padding: 18px;
+
+  border: none;
+
+  border-radius: 20px;
+
+  background: #ef4444;
+
+  color: white;
+
+  font-size: 20px;
+
+  font-weight: bold;
+
+  cursor: pointer;
+
+  transition: .3s ease;
+}
+
+
+.logout-btn:hover {
+
+  background: #dc2626;
+
+  transform: scale(1.05);
+}
+
+
+/* FOOTER */
+
+.footer {
+
+  width: 100%;
+
+  text-align: center;
+
+  color: white;
+
+  margin-top: 80px;
+
+  padding: 20px;
+}
+
+.footer p {
+
+  font-size: 18px;
+}
+
+
+/* BACKGROUND ANIMATION */
+
+@keyframes gradientBG {
+
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+
+/* RESPONSIVE */
+
+@media(max-width:768px) {
+
+  .dashboard-container {
+    padding-top: 40px;
+  }
+
+  .dashboard-menu {
+
+    grid-template-columns: 1fr;
+
+    width: 100%;
+  }
+
+  .menu-btn {
+    width: 100%;
+  }
+
+  .logout-btn {
+    grid-column: span 1;
+  }
+
+  .dashboard-container h1 {
+    font-size: 2rem;
+  }
+
+  .footer {
+    margin-top: 50px;
+  }
+}

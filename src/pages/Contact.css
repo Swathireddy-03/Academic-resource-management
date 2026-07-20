@@ -1,0 +1,210 @@
+.contact-container {
+  min-height: 100vh;
+
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(106, 17, 203, 0.7),
+      rgba(37, 117, 252, 0.7),
+      rgba(255, 75, 145, 0.6)
+    ),
+    url("../assets/contact-bg.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  /* Added proper space below navbar */
+  padding: 80px 30px 30px 30px;
+}
+
+.contact-card {
+  width: 100%;
+  max-width: 550px;
+
+  padding: 40px;
+  margin-top: 20px;
+
+  border-radius: 25px;
+
+  backdrop-filter: blur(15px);
+  background: rgba(255, 255, 255, 0.15);
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0 25px rgba(255, 255, 255, 0.15);
+
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.contact-card:hover {
+  transform: translateY(-8px);
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(255, 105, 180, 0.4);
+}
+
+.contact-card h1 {
+  color: white;
+  margin-bottom: 25px;
+  font-size: 2.4rem;
+  font-weight: 700;
+
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+}
+
+.contact-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.contact-card input,
+.contact-card textarea {
+  padding: 14px;
+
+  border: none;
+  border-radius: 12px;
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.9);
+
+  font-size: 16px;
+
+  transition: all 0.3s ease;
+}
+
+.contact-card input:focus,
+.contact-card textarea:focus {
+  transform: scale(1.02);
+
+  box-shadow:
+    0 0 15px rgba(37, 117, 252, 0.6),
+    0 0 25px rgba(255, 75, 145, 0.4);
+}
+
+.contact-card textarea {
+  resize: none;
+}
+
+.btn {
+  background: linear-gradient(
+    135deg,
+    #ff4b91,
+    #ff7b54,
+    #ffcc29
+  );
+
+  color: white;
+
+  padding: 14px;
+
+  border: none;
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  transition: all 0.4s ease;
+
+  box-shadow:
+    0 5px 20px rgba(255, 75, 145, 0.5);
+}
+
+.btn:hover {
+  transform: translateY(-4px) scale(1.03);
+
+  box-shadow:
+    0 10px 25px rgba(255, 75, 145, 0.7),
+    0 0 25px rgba(255, 204, 41, 0.6);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.contact-card input::placeholder,
+.contact-card textarea::placeholder {
+  color: #666;
+}
+
+.message-card {
+  margin-top: 15px;
+  padding: 15px;
+
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.2);
+
+  color: white;
+  text-align: left;
+}
+
+.message-card h4 {
+  margin-bottom: 5px;
+}
+
+.message-card p {
+  margin: 4px 0;
+}
+
+.delete-message-btn {
+  margin-top: 10px;
+  padding: 8px 14px;
+
+  border: none;
+  border-radius: 8px;
+
+  cursor: pointer;
+  font-weight: bold;
+
+  transition: 0.3s;
+}
+
+.delete-message-btn:hover {
+  transform: scale(1.05);
+}
+
+.footer {
+  margin-top: auto;
+
+  text-align: center;
+
+  color: white;
+
+  padding: 20px;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+  .contact-container {
+    padding: 100px 20px 20px 20px;
+  }
+
+  .contact-card {
+    width: 95%;
+    padding: 25px;
+  }
+
+  .contact-card h1 {
+    font-size: 1.8rem;
+  }
+
+}

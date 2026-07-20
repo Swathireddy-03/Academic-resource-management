@@ -1,0 +1,307 @@
+/* =========================
+   MATERIALS PAGE
+========================= */
+
+.materials-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 30px;
+
+  background:
+    linear-gradient(
+      rgba(10,20,40,0.75),
+      rgba(10,20,40,0.75)
+    ),
+    url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=1920");
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+
+  box-sizing: border-box;
+}
+
+/* =========================
+   TITLE
+========================= */
+
+.dashboard-title {
+  text-align: center;
+  color: white;
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 40px;
+}
+
+/* =========================
+   TOTAL FILES
+========================= */
+
+.total-files {
+  text-align: center;
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+/* =========================
+   CATEGORY GRID
+========================= */
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+  width: 100%;
+}
+
+/* =========================
+   CATEGORY CARD
+========================= */
+
+.category-card {
+  background: rgba(255,255,255,0.15);
+
+  backdrop-filter: blur(12px);
+
+  border-radius: 25px;
+
+  padding: 25px;
+
+  color: white;
+
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+
+  transition: 0.3s ease;
+
+  min-height: 320px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.category-card:hover {
+  transform: translateY(-10px);
+}
+
+/* =========================
+   CARD TITLE
+========================= */
+
+.category-card h2 {
+  color: white;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* =========================
+   FILE INPUT
+========================= */
+
+.category-card input[type="file"] {
+  width: 100%;
+  margin-bottom: 15px;
+  color: white;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.upload-btn,
+.view-btn,
+.submit-card-btn {
+  width: 100%;
+
+  padding: 12px;
+
+  margin-top: 10px;
+
+  border: none;
+
+  border-radius: 25px;
+
+  color: white;
+
+  font-weight: bold;
+
+  cursor: pointer;
+
+  transition: 0.3s ease;
+}
+
+.upload-btn,
+.view-btn {
+  background: linear-gradient(
+    135deg,
+    #667eea,
+    #764ba2
+  );
+}
+
+.submit-card-btn {
+  background: linear-gradient(
+    135deg,
+    #10b981,
+    #059669
+  );
+}
+
+.upload-btn:hover,
+.view-btn:hover,
+.submit-card-btn:hover {
+  transform: scale(1.03);
+}
+
+/* =========================
+   FILE LIST
+========================= */
+
+.files-list {
+  margin-top: 20px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.file-count {
+  color: #ffd700;
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* =========================
+   FILE ITEM
+========================= */
+
+.file-item {
+  background: rgba(255,255,255,0.18);
+
+  padding: 15px;
+
+  border-radius: 15px;
+
+  margin-bottom: 12px;
+
+  color: white;
+}
+
+/* =========================
+   MATERIAL CARD
+========================= */
+
+.material-card {
+  background: rgba(255,255,255,0.18);
+
+  padding: 20px;
+
+  border-radius: 20px;
+
+  color: white;
+
+  margin-bottom: 15px;
+
+  backdrop-filter: blur(10px);
+}
+
+/* =========================
+   NEW BADGE
+========================= */
+
+.new-badge {
+  display: inline-block;
+
+  background: #ff3b30;
+
+  color: white;
+
+  padding: 5px 12px;
+
+  border-radius: 20px;
+
+  font-size: 12px;
+
+  font-weight: bold;
+
+  margin-top: 10px;
+
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* =========================
+   DELETE BUTTON
+========================= */
+
+.delete-btn {
+  background: #dc2626;
+
+  color: white;
+
+  border: none;
+
+  padding: 8px 15px;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  margin-top: 10px;
+}
+
+.delete-btn:hover {
+  background: #991b1b;
+}
+
+/* =========================
+   EMPTY MESSAGE
+========================= */
+
+.empty-text {
+  color: white;
+  text-align: center;
+  font-size: 18px;
+  margin-top: 20px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+  width: 100%;
+  text-align: center;
+  color: white;
+  margin-top: 40px;
+  padding: 20px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1024px) {
+  .categories {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .materials-page {
+    padding: 20px;
+  }
+
+  .dashboard-title {
+    font-size: 2rem;
+  }
+
+  .categories {
+    grid-template-columns: 1fr;
+  }
+}

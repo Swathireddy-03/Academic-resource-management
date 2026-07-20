@@ -1,0 +1,59 @@
+/* =========================
+   APP LAYOUT
+========================= */
+
+.layout {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+.page-content {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* =========================
+   COMMON PAGE STYLES
+========================= */
+
+.dashboard,
+.student-dashboard,
+.home,
+.about,
+.materials,
+.profile,
+.student-files,
+.student-profile {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* =========================
+   NAVBAR FIX
+========================= */
+
+.navbar,
+.student-navbar {
+  margin: 0;
+}
+
+/* =========================
+   REMOVE EXTRA SPACE
+========================= */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
