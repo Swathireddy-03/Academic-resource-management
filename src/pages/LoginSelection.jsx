@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FaChalkboardTeacher, FaUserGraduate } from "react-icons/fa";
 import logo from "../assets/logo.jpeg";
 import "./LoginSelection.css";
+import developersLogo from "../assets/developers-logo.jpeg";
 
 function LoginSelection() {
   const navigate = useNavigate();
@@ -75,11 +76,18 @@ function LoginSelection() {
         </div>
 
         <footer className="footer">
-  <p>© {new Date().getFullYear()} EduVault. All Rights Reserved.
-    Developed by Swathi Reddy, Sana Afreen, Pooja.
-
-  </p>
-</footer>
+          <div className="developers-logo-container">
+            <img
+              src={developersLogo}
+              alt="Developers Logo"
+              className="developers-logo"
+            />
+          </div>
+        
+          <p className="footer-text">
+            © {new Date().getFullYear()} EduVault. All Rights Reserved.
+          </p>
+        </footer>
 
       </div>
     </div>

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Messages.css";
 
 const Messages = () => {
   const [messages, setMessages] = useState([]);
+
+  const navigate = useNavigate();
 
   const loadMessages = async () => {
     try {
@@ -32,6 +35,14 @@ const Messages = () => {
 
   return (
     <div className="messages-container">
+
+      <button
+        className="back-btn"
+        onClick={() => navigate("/dashboard")}
+      >
+        ← Back
+      </button>
+
       <h1 className="messages-title">
         📨 Contact Messages
       </h1>

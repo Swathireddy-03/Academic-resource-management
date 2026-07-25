@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "./About.css";
-
+import developersLogo from "../assets/developers-logo.jpeg";
 import SwathiImg from "../assets/Swathi.jpeg";
 import SanaImg from "../assets/Sanaa.jpeg";
 import PoojaImg from "../assets/Pooja.jpeg";
@@ -89,15 +89,20 @@ const About = () => {
             </div>
           ))}
         </div>
+<footer className="footer">
+  <div className="developers-logo-container">
+    <img
+      src={developersLogo}
+      alt="Developers Logo"
+      className="developers-logo"
+    />
+  </div>
 
-        <div className="footer-container">
-        <footer className="footer">
-  <p>© {new Date().getFullYear()} EduVault. All Rights Reserved.
-    Developed by Swathi Reddy, Sana Afreen, Pooja.
-
+  <p className="footer-text">
+    © {new Date().getFullYear()} EduVault. All Rights Reserved.
   </p>
 </footer>
-        </div>
+        
       </div>
     </div>
   );

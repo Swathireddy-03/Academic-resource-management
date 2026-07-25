@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
+import developersLogo from "../assets/developers-logo.jpeg";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -51,10 +52,17 @@ const Dashboard = () => {
         </button>
       </div>
 
-              <footer className="footer">
-  <p>© {new Date().getFullYear()} EduVault. All Rights Reserved.
-    Developed by Swathi Reddy, Sana Afreen, Pooja.
+<footer className="footer">
+  <div className="developers-logo-container">
+    <img
+      src={developersLogo}
+      alt="Developers Logo"
+      className="developers-logo"
+    />
+  </div>
 
+  <p className="footer-text">
+    © {new Date().getFullYear()} EduVault. All Rights Reserved.
   </p>
 </footer>
     </div>

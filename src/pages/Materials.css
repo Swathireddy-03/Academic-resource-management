@@ -274,13 +274,53 @@
    FOOTER
 ========================= */
 
-.footer {
-  width: 100%;
-  text-align: center;
-  color: white;
-  margin-top: 40px;
-  padding: 20px;
+
+.footer{
+  margin-top:40px;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+
+  text-align:center;
 }
+
+.developers-logo-container{
+  width:120px;
+  height:120px;
+
+  border-radius:50%;
+  overflow:hidden;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  margin-bottom:15px;
+
+  box-shadow:0 8px 20px rgba(0,0,0,0.25);
+
+  transition:0.3s ease;
+}
+
+.developers-logo-container:hover{
+  transform:scale(1.05);
+}
+
+.developers-logo{
+  width:100%;
+  height:100%;
+
+  object-fit:cover;
+}
+
+.footer-text{
+  color:white;
+  font-size:15px;
+  font-weight:600;
+}
+
 
 /* =========================
    RESPONSIVE

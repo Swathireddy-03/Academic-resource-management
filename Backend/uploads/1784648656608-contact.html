@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - EduShare</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<!-- ===== Navbar ===== -->
+<header>
+    <nav class="navbar">
+        <h2 class="logo">EduShare</h2>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="materials.html">Materials</a></li>
+            <li><a href="about.html">About Me</a></li>
+            <li><a href="contact.html" class="active">Contact</a></li>
+            <li><a href="login.html">Login</a></li>
+        </ul>
+    </nav>
+</header>
+
+<!-- ===== Contact Section ===== -->
+<section class="contact-section">
+
+    <div class="contact-container">
+
+        <h1>Contact Us</h1>
+        <p>If you have any questions or suggestions, feel free to reach out.</p>
+
+        <form id="contactForm">
+
+            <div class="input-box">
+                <label>Name</label>
+                <input type="text" placeholder="Enter your name" required>
+            </div>
+
+            <div class="input-box">
+                <label>Email</label>
+                <input type="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="input-box">
+                <label>Message</label>
+                <textarea rows="5" placeholder="Write your message..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn">Send Message</button>
+
+        </form>
+
+        <p id="msg"></p>
+
+        <!-- Contact Info -->
+        <div class="contact-info">
+            <p><i class="fa-solid fa-envelope"></i> edushare@gmail.com</p>
+            <p><i class="fa-solid fa-phone"></i> +91 9876543210</p>
+            <p><i class="fa-solid fa-location-dot"></i> India</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+    <p>© 2026 EduShare. All Rights Reserved.</p>
+</footer>
+
+<!-- ===== Script ===== -->
+<script>
+document.getElementById("contactForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    document.getElementById("msg").innerHTML =
+        "Message sent successfully! We will contact you soon.";
+
+    document.getElementById("msg").style.color = "green";
+
+    this.reset();
+});
+</script>
+
+</body>
+</html>

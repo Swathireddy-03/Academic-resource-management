@@ -89,3 +89,22 @@
 .delete-btn:hover {
   background: #dc2626;
 }
+.new-badge{
+
+  background:#22c55e;
+
+  color:white;
+
+  font-size:12px;
+
+  font-weight:bold;
+
+  padding:5px 10px;
+
+  border-radius:20px;
+
+  margin-left:10px;
+
+  display:inline-block;
+
+}

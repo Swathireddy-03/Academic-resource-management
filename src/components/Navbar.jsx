@@ -32,6 +32,10 @@ function Navbar() {
       {/* Navigation Links */}
       <ul className="nav-links">
         <li>
+    <Link to="/dashboard">Dashboard</Link>
+  </li>
+
+        <li>
           <Link to="/home">Home</Link>
         </li>
 

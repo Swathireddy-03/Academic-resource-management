@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Contact.css";
+import developersLogo from "../assets/developers-logo.jpeg";
 
 const Contact = () => {
 const [form, setForm] = useState({
@@ -116,11 +117,18 @@ return (
     </Link>
 
             <footer className="footer">
-  <p>© {new Date().getFullYear()} EduVault. All Rights Reserved.
-    Developed by Swathi Reddy, Sana Afreen, Pooja.
-
-  </p>
-</footer>
+              <div className="developers-logo-container">
+                <img
+                  src={developersLogo}
+                  alt="Developers Logo"
+                  className="developers-logo"
+                />
+              </div>
+            
+              <p className="footer-text">
+                © {new Date().getFullYear()} EduVault. All Rights Reserved.
+              </p>
+            </footer>
   </div>
 </div>
 

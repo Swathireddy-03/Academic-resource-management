@@ -11,40 +11,10 @@ function FacultyLogin() {
   const handleLogin = (e) => {
     e.preventDefault();
 
-    const facultyAccounts = [
-      {
-        username: "swathi",
-        password: "1234",
-      },
-      {
-        username: "sana",
-        password: "1234",
-      },
-      {
-        username: "pooja",
-        password: "1234",
-      },
-      {
-        username: "faculty",
-        password: "admin",
-      },
-    ];
-
-    const validFaculty = facultyAccounts.find(
-      (faculty) =>
-        faculty.username === username &&
-        faculty.password === password
-    );
-
-    if (validFaculty) {
+    if (username.trim() !== "" && password === "123456") {
       localStorage.setItem("isLoggedIn", "true");
       localStorage.setItem("role", "faculty");
-
-      // Save logged in faculty name
-      localStorage.setItem(
-        "facultyName",
-        validFaculty.username
-      );
+      localStorage.setItem("facultyName", username);
 
       navigate("/dashboard");
     } else {
@@ -54,6 +24,14 @@ function FacultyLogin() {
 
   return (
     <div className="login-container">
+      {/* Back Button */}
+      <button
+        className="back-btn"
+        onClick={() => navigate("/")}
+      >
+        ← Back
+      </button>
+
       <form className="login-card" onSubmit={handleLogin}>
         <h1>Faculty Login</h1>
 
@@ -61,7 +39,7 @@ function FacultyLogin() {
 
         <input
           type="text"
-          placeholder="Enter Username"
+          placeholder="Enter Faculty Name"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           required
@@ -78,6 +56,10 @@ function FacultyLogin() {
         <button type="submit" className="login-btn">
           Login
         </button>
+
+        <p className="demo-password">
+          Demo Password: 123456
+        </p>
       </form>
     </div>
   );

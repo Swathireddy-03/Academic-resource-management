@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Home.css";
+import developersLogo from "../assets/developers-logo.jpeg";
 
 const Home = () => {
   const [show, setShow] = useState(false);
@@ -60,10 +61,17 @@ const Home = () => {
         </div>
 
       </div>
-              <footer className="footer">
-  <p>© {new Date().getFullYear()} EduVault. All Rights Reserved.
-    Developed by Swathi Reddy, Sana Afreen, Pooja.
+<footer className="footer">
+  <div className="developers-logo-container">
+    <img
+      src={developersLogo}
+      alt="Developers Logo"
+      className="developers-logo"
+    />
+  </div>
 
+  <p className="footer-text">
+    © {new Date().getFullYear()} EduVault. All Rights Reserved.
   </p>
 </footer>
     </div>

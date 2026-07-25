@@ -1,28 +1,78 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./CategoryFiles.css";
 
 function CategoryFiles() {
   const { category } = useParams();
   const navigate = useNavigate();
 
-  const [files, setFiles] = useState(
-    JSON.parse(localStorage.getItem(category)) || []
-  );
+  const [files, setFiles] = useState([]);
 
-  const deleteFile = (indexToDelete) => {
-    const updatedFiles = files.filter(
-      (_, index) => index !== indexToDelete
-    );
+  const fetchFiles = () => {
+    fetch("http://localhost:5000/materials")
+      .then((res) => res.json())
+      .then((data) => {
+        const filteredFiles = data.filter(
+          (file) => file.category === category
+        );
 
-    localStorage.setItem(
-      category,
-      JSON.stringify(updatedFiles)
-    );
-
-    setFiles(updatedFiles);
+        setFiles(filteredFiles);
+      })
+      .catch((err) => console.log(err));
   };
 
+  useEffect(() => {
+    fetchFiles();
+  }, [category]);
+
+  const deleteFile = async (id)=>{
+
+  if(!window.confirm("Delete this file?"))
+  return;
+
+
+  try{
+
+    const response = await fetch(
+      `http://localhost:5000/materials/${id}`,
+      {
+        method:"DELETE"
+      }
+    );
+
+
+    const data = await response.json();
+
+    console.log(data);
+
+
+    if(response.ok){
+
+      alert("Deleted successfully");
+
+      setFiles(prev =>
+        prev.filter(
+          file=>file.id !== id
+        )
+      );
+
+    }
+    else{
+
+      alert(data.message);
+
+    }
+
+
+  }
+  catch(error){
+
+  console.log("DELETE ERROR:", error);
+
+  alert(error.message);
+
+}
+};
   return (
     <div className="category-page">
       <button
@@ -46,15 +96,27 @@ function CategoryFiles() {
         </div>
       ) : (
         <div className="files-container">
-          {files.map((file, index) => (
+          {files.map((file) => (
             <div
-              key={index}
+              key={file.id}
               className="file-card"
             >
-              <h3>📄 {file.name}</h3>
+<h3>
+  📄 {file.title}
 
+  {
+    (Date.now() - Number(file.timestamp)) <
+    7 * 24 * 60 * 60 * 1000
+    &&
+    <span className="new-badge">
+      NEW
+    </span>
+  }
+
+</h3>
               <p>
-                <strong>Type:</strong> {file.type}
+                <strong>Type:</strong>{" "}
+                {file.description}
               </p>
 
               <p>
@@ -62,18 +124,25 @@ function CategoryFiles() {
                 {file.timestamp}
               </p>
 
-              {file.isNew && (
-                <span className="new-badge">
-                  NEW
-                </span>
-              )}
-
-              <button
-                className="delete-btn"
-                onClick={() => deleteFile(index)}
+              <div
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  marginTop: "10px",
+                }}
               >
-                🗑 Delete
-              </button>
+                
+
+                <button
+  className="delete-btn"
+  onClick={() => {
+    console.log("DELETE CLICKED:", file.id);
+    deleteFile(file.id);
+  }}
+>
+  🗑 Delete
+</button>
+              </div>
             </div>
           ))}
         </div>
