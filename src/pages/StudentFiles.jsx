@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import "./StudentFiles.css";
 import developersLogo from "../assets/developers-logo.jpeg";
 
+const API_URL = "https://academic-resource-management.onrender.com";
+
 function StudentFiles() {
   const [files, setFiles] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -17,7 +19,7 @@ function StudentFiles() {
   );
 
   useEffect(() => {
-    fetch("http://localhost:5000/materials")
+    fetch(`${API_URL}/materials`)
       .then((res) => res.json())
       .then((data) => {
         console.log("Materials:", data);
@@ -39,7 +41,9 @@ function StudentFiles() {
         );
       })
       .catch((err) => console.log(err));
+
   }, [studentRollNo]);
+
 
   // ---------------- FAVORITE ----------------
 
@@ -67,6 +71,7 @@ function StudentFiles() {
     );
   };
 
+
   // ---------------- SEARCH ----------------
 
   const filteredFiles = files.filter(
@@ -79,9 +84,11 @@ function StudentFiles() {
         .includes(searchTerm.toLowerCase())
   );
 
+
   // ---------------- PREVIEW ----------------
 
   const handlePreview = (file) => {
+
     if (!file.file_url) {
       alert("File not found.");
       return;
@@ -96,21 +103,28 @@ function StudentFiles() {
       url.endsWith(".png") ||
       url.endsWith(".gif")
     ) {
+
       window.open(file.file_url, "_blank");
+
     } else {
+
       alert(
         "Preview is not available for this file type.\nPlease download the file."
       );
+
     }
   };
+
 
   // ---------------- DOWNLOAD ----------------
 
   const handleDownload = (file) => {
+
     if (!file.file_url) {
       alert("File not found.");
       return;
     }
+
 
     const currentDownloads =
       Number(
@@ -119,34 +133,49 @@ function StudentFiles() {
         )
       ) || 0;
 
+
     localStorage.setItem(
       `downloadCount_${studentRollNo}`,
       currentDownloads + 1
     );
+
 
     const downloadUrl = file.file_url.replace(
       "/upload/",
       "/upload/fl_attachment/"
     );
 
+
     const link = document.createElement("a");
+
     link.href = downloadUrl;
     link.download = file.title;
+
     document.body.appendChild(link);
+
     link.click();
+
     document.body.removeChild(link);
+
   };
 
+
   return (
+
     <div className="student-files-container">
 
-      <h1>Available Materials</h1>
+      <h1>
+        Available Materials
+      </h1>
+
 
       <h2 className="fav-title">
         ⭐ My Favorites ({favorites.length})
       </h2>
 
+
       <div className="search-container">
+
         <input
           type="text"
           placeholder="🔍 Search by file name or category..."
@@ -156,7 +185,10 @@ function StudentFiles() {
           }
           className="search-input"
         />
+
       </div>
+
+
 
       <table className="files-table">
 
@@ -173,98 +205,147 @@ function StudentFiles() {
 
         </thead>
 
+
+
         <tbody>
-                    {filteredFiles.length > 0 ? (
 
-            filteredFiles.map((file) => (
+        {filteredFiles.length > 0 ? (
 
-              <tr key={file.id}>
+          filteredFiles.map((file) => (
 
-                <td>{file.category}</td>
+            <tr key={file.id}>
 
-                <td>{file.title}</td>
 
-                <td>
-                  {file.timestamp
-                    ? isNaN(file.timestamp)
-                      ? new Date(file.timestamp).toLocaleString()
-                      : new Date(
-                          Number(file.timestamp)
-                        ).toLocaleString()
-                    : "Recently uploaded"}
-                </td>
-
-                <td>
-
-                  <button
-                    className="preview-btn"
-                    onClick={() => handlePreview(file)}
-                  >
-                    👁 Preview
-                  </button>
-
-                </td>
-
-                <td>
-
-                  <button
-                    className="download-btn"
-                    onClick={() => handleDownload(file)}
-                  >
-                    ⬇ Download
-                  </button>
-
-                </td>
-
-                <td>
-
-                  <button
-                    className="favorite-btn"
-                    onClick={() => toggleFavorite(file)}
-                  >
-                    {favorites.find((f) => f.id === file.id)
-                      ? "❤️"
-                      : "🤍"}
-                  </button>
-
-                </td>
-
-              </tr>
-
-            ))
-
-          ) : (
-
-            <tr>
-
-              <td colSpan="6" className="not-found">
-                ❌ No materials found for "<b>{searchTerm}</b>"
+              <td>
+                {file.category}
               </td>
+
+
+              <td>
+                {file.title}
+              </td>
+
+
+              <td>
+
+                {file.timestamp
+                  ? isNaN(file.timestamp)
+                    ? new Date(file.timestamp).toLocaleString()
+                    : new Date(
+                        Number(file.timestamp)
+                      ).toLocaleString()
+                  : "Recently uploaded"}
+
+              </td>
+
+
+
+              <td>
+
+                <button
+                  className="preview-btn"
+                  onClick={() =>
+                    handlePreview(file)
+                  }
+                >
+                  👁 Preview
+                </button>
+
+              </td>
+
+
+
+              <td>
+
+                <button
+                  className="download-btn"
+                  onClick={() =>
+                    handleDownload(file)
+                  }
+                >
+                  ⬇ Download
+                </button>
+
+              </td>
+
+
+
+              <td>
+
+                <button
+                  className="favorite-btn"
+                  onClick={() =>
+                    toggleFavorite(file)
+                  }
+                >
+
+                  {favorites.find(
+                    (f) => f.id === file.id
+                  )
+                    ? "❤️"
+                    : "🤍"}
+
+                </button>
+
+              </td>
+
 
             </tr>
 
-          )}
+          ))
+
+        ) : (
+
+          <tr>
+
+            <td
+              colSpan="6"
+              className="not-found"
+            >
+              ❌ No materials found for "
+              <b>{searchTerm}</b>"
+            </td>
+
+          </tr>
+
+        )}
 
         </tbody>
 
+
       </table>
 
+
+
+
       <footer className="footer">
+
         <div className="developers-logo-container">
+
           <img
             src={developersLogo}
             alt="Developers Logo"
             className="developers-logo"
           />
+
         </div>
 
+
         <p className="footer-text">
+
           © {new Date().getFullYear()} EduVault. All Rights Reserved.
+
         </p>
+
+
       </footer>
 
+
     </div>
+
   );
+
 }
+
 
 export default StudentFiles;

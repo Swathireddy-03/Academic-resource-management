@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Messages.css";
 
+const API_URL = "https://academic-resource-management.onrender.com";
+
 const Messages = () => {
   const [messages, setMessages] = useState([]);
 
@@ -9,7 +11,7 @@ const Messages = () => {
 
   const loadMessages = async () => {
     try {
-      const res = await fetch("http://localhost:5000/contact");
+      const res = await fetch(`${API_URL}/contact`);
       const data = await res.json();
       setMessages(data);
     } catch (err) {
@@ -19,11 +21,12 @@ const Messages = () => {
 
   const deleteMessage = async (id) => {
     try {
-      await fetch(`http://localhost:5000/contact/${id}`, {
+      await fetch(`${API_URL}/contact/${id}`, {
         method: "DELETE",
       });
 
       loadMessages();
+
     } catch (err) {
       console.log(err);
     }
@@ -57,6 +60,7 @@ const Messages = () => {
             key={msg.id}
             className="message-card"
           >
+
             <h3>{msg.name}</h3>
 
             <p>
@@ -73,9 +77,11 @@ const Messages = () => {
             >
               🗑 Delete
             </button>
+
           </div>
         ))
       )}
+
     </div>
   );
 };

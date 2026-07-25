@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import "./Materials.css";
 import developersLogo from "../assets/developers-logo.jpeg";
 
+const API_URL = "https://academic-resource-management.onrender.com";
+
 const categories = [
   "PowerPoint PPTs",
   "Lecture Notes",
@@ -26,19 +28,19 @@ const Materials = () => {
         ))}
       </div>
 
-                    <footer className="footer">
-                      <div className="developers-logo-container">
-                        <img
-                          src={developersLogo}
-                          alt="Developers Logo"
-                          className="developers-logo"
-                        />
-                      </div>
-                    
-                      <p className="footer-text">
-                        © {new Date().getFullYear()} EduVault. All Rights Reserved.
-                      </p>
-                    </footer>
+      <footer className="footer">
+        <div className="developers-logo-container">
+          <img
+            src={developersLogo}
+            alt="Developers Logo"
+            className="developers-logo"
+          />
+        </div>
+
+        <p className="footer-text">
+          © {new Date().getFullYear()} EduVault. All Rights Reserved.
+        </p>
+      </footer>
     </div>
   );
 };
@@ -79,15 +81,14 @@ const CategoryBox = ({ category }) => {
       );
 
       const response = await fetch(
-        "http://localhost:5000/upload",
+        `${API_URL}/upload`,
         {
           method: "POST",
           body: formData,
         }
       );
 
-      const data =
-        await response.json();
+      const data = await response.json();
 
       console.log(
         "UPLOAD RESPONSE:",
@@ -109,9 +110,10 @@ const CategoryBox = ({ category }) => {
       } else {
         alert(
           data.message ||
-            "Upload failed"
+          "Upload failed"
         );
       }
+
     } catch (error) {
       console.log(error);
       alert("Upload failed");
@@ -120,6 +122,7 @@ const CategoryBox = ({ category }) => {
 
   return (
     <div className="category-card">
+
       <h2
         className="category-title"
         onClick={() =>
@@ -141,6 +144,7 @@ const CategoryBox = ({ category }) => {
       />
 
       <div className="btn-group">
+
         <button
           className="upload-btn"
           onClick={uploadFile}
@@ -165,8 +169,9 @@ const CategoryBox = ({ category }) => {
         >
           Submit
         </button>
+
       </div>
-      
+
     </div>
   );
 };

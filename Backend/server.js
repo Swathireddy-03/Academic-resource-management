@@ -1,12 +1,11 @@
 require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
-const dotenv = require("dotenv");
 const mysql = require("mysql2");
 const cloudinary = require("cloudinary").v2;
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
-dotenv.config();
 
 const app = express();
 
@@ -14,14 +13,21 @@ app.use(cors());
 app.use(express.json());
 
 
-// MYSQL CONNECTION
+// ===============================
+// MYSQL CONNECTION (RAILWAY)
+// ===============================
 
 const db = mysql.createConnection({
 
-    host:"localhost",
-    user:"root",
-    password:"123456789",
-    database:"eduvalt"
+    host: process.env.DB_HOST,
+
+    user: process.env.DB_USER,
+
+    password: process.env.DB_PASSWORD,
+
+    database: process.env.DB_NAME,
+
+    port: process.env.DB_PORT
 
 });
 
@@ -29,38 +35,63 @@ const db = mysql.createConnection({
 db.connect((err)=>{
 
     if(err){
-        console.log("Database connection failed",err);
+
+        console.log(
+            "Database connection failed:",
+            err.message
+        );
+
     }
     else{
-        console.log("MySQL Connected");
+
+        console.log(
+            "MySQL Connected Successfully"
+        );
+
     }
 
 });
 
 
 
-// CLOUDINARY
+
+// ===============================
+// CLOUDINARY CONFIGURATION
+// ===============================
 
 cloudinary.config({
 
-    cloud_name:process.env.CLOUDINARY_CLOUD_NAME,
-    api_key:process.env.CLOUDINARY_API_KEY,
-    api_secret:process.env.CLOUDINARY_API_SECRET
+    cloud_name:
+    process.env.CLOUDINARY_CLOUD_NAME,
+
+    api_key:
+    process.env.CLOUDINARY_API_KEY,
+
+    api_secret:
+    process.env.CLOUDINARY_API_SECRET
 
 });
 
 
 
-// STORAGE
+
+// ===============================
+// CLOUDINARY STORAGE
+// ===============================
 
 const storage = new CloudinaryStorage({
 
-    cloudinary:cloudinary,
+    cloudinary: cloudinary,
 
-    params:{
-        folder:"EduVault",
-        resource_type:"auto",
-        public_id:(req,file)=>file.originalname
+    params: {
+
+        folder: "EduVault",
+
+        resource_type: "auto",
+
+        public_id: (req,file)=>
+        file.originalname
+
     }
 
 });
@@ -73,24 +104,32 @@ const upload = multer({
 
 
 
-// GET MATERIALS
+// ===============================
+// GET ALL MATERIALS
+// ===============================
 
 app.get("/materials",(req,res)=>{
 
 
     db.query(
+
         "SELECT * FROM materials",
 
         (err,result)=>{
 
+
             if(err){
+
                 return res.status(500).json(err);
+
             }
 
 
             res.json(result);
 
+
         }
+
     );
 
 
@@ -100,35 +139,48 @@ app.get("/materials",(req,res)=>{
 
 
 
+// ===============================
 // UPLOAD MATERIAL
+// ===============================
 
 app.post(
 "/upload",
 upload.single("file"),
+
 (req,res)=>{
 
 
     if(!req.file){
 
         return res.status(400).json({
+
             message:"No file uploaded"
+
         });
 
     }
 
 
+
     const fileUrl = req.file.path;
+
     const public_id = req.file.filename;
 
 
+
     const sql = `
+
     INSERT INTO materials
+
     (title,category,file_url,public_id,description,timestamp)
+
     VALUES(?,?,?,?,?,?)
+
     `;
 
 
-    const values=[
+
+    const values = [
 
         req.body.title,
 
@@ -146,8 +198,11 @@ upload.single("file"),
 
 
 
+
     db.query(
+
         sql,
+
         values,
 
         (err,result)=>{
@@ -157,19 +212,23 @@ upload.single("file"),
 
                 console.log(err);
 
+
                 return res.status(500).json(err);
 
             }
 
 
+
             res.json({
 
-                message:"Upload successful"
+                message:
+                "Upload successful"
 
             });
 
 
         }
+
     );
 
 
@@ -180,15 +239,21 @@ upload.single("file"),
 
 
 
+// ===============================
 // DELETE MATERIAL
+// ===============================
 
 app.delete("/materials/:id",(req,res)=>{
 
 
-    const id=req.params.id;
+    const id = req.params.id;
 
 
-    console.log("Delete ID:",id);
+
+    console.log(
+        "Delete ID:",
+        id
+    );
 
 
 
@@ -198,7 +263,6 @@ app.delete("/materials/:id",(req,res)=>{
 
         [id],
 
-
         (err,result)=>{
 
 
@@ -206,18 +270,25 @@ app.delete("/materials/:id",(req,res)=>{
 
                 console.log(err);
 
+
                 return res.status(500).json({
-                    message:"Delete failed"
+
+                    message:
+                    "Delete failed"
+
                 });
 
             }
 
 
 
-            if(result.affectedRows===0){
+            if(result.affectedRows === 0){
 
                 return res.status(404).json({
-                    message:"File not found"
+
+                    message:
+                    "File not found"
+
                 });
 
             }
@@ -226,7 +297,8 @@ app.delete("/materials/:id",(req,res)=>{
 
             res.json({
 
-                message:"File deleted successfully"
+                message:
+                "File deleted successfully"
 
             });
 
@@ -242,8 +314,30 @@ app.delete("/materials/:id",(req,res)=>{
 
 
 
-app.listen(5000,()=>{
+// ===============================
+// CONTACT ROUTES (keep if already added)
+// ===============================
 
-    console.log("Server running on port 5000");
+// If you already have contact routes in another file,
+// keep them there. Add them here only if needed.
+
+
+
+
+
+// ===============================
+// START SERVER (RENDER)
+// ===============================
+
+const PORT = process.env.PORT || 5000;
+
+
+app.listen(PORT,()=>{
+
+
+    console.log(
+        `Server running on port ${PORT}`
+    );
+
 
 });

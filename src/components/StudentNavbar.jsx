@@ -2,19 +2,17 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "./StudentNavbar.css";
 
+const API_URL = "https://academic-resource-management.onrender.com";
 
 function StudentNavbar() {
 
-
   const navigate = useNavigate();
 
-
-  const username = localStorage.getItem("username") || "Student";
-
+  const username =
+    localStorage.getItem("username") || "Student";
 
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
-
 
 
   // Fetch new uploaded files
@@ -23,17 +21,14 @@ function StudentNavbar() {
     try {
 
       const response = await fetch(
-        "http://localhost:5000/materials"
+        `${API_URL}/materials`
       );
-
 
       const files = await response.json();
 
 
-
       const oldFiles =
         JSON.parse(localStorage.getItem("seenFiles")) || [];
-
 
 
       const newFiles = files.filter(
@@ -41,9 +36,7 @@ function StudentNavbar() {
       );
 
 
-
       setNotifications(newFiles);
-
 
 
     } catch(error) {
@@ -58,41 +51,31 @@ function StudentNavbar() {
   };
 
 
-
-
   useEffect(() => {
 
-
     checkNotifications();
-
 
 
     const interval = setInterval(() => {
 
       checkNotifications();
 
-    },10000);
-
+    }, 10000);
 
 
     return () => clearInterval(interval);
 
 
-  },[]);
-
-
-
+  }, []);
 
 
 
   // Open notification dropdown
   const openNotifications = () => {
 
-
     setShowNotifications(
       !showNotifications
     );
-
 
 
     const ids = notifications.map(
@@ -100,48 +83,35 @@ function StudentNavbar() {
     );
 
 
-
     localStorage.setItem(
       "seenFiles",
       JSON.stringify(ids)
     );
 
-
   };
-
-
-
-
 
 
 
   // Open selected file
   const openNotification = (file) => {
 
-
     setShowNotifications(false);
 
 
+    navigate("/student-files", {
 
-    navigate("/student-files",{
-
-      state:{
-        fileId:file.id
+      state: {
+        fileId: file.id
       }
 
     });
-
 
   };
 
 
 
-
-
-
   // Logout
   const logout = () => {
-
 
     localStorage.removeItem(
       "isLoggedIn"
@@ -158,24 +128,17 @@ function StudentNavbar() {
     );
 
 
-
-    navigate("/",{
-      replace:true
+    navigate("/", {
+      replace: true
     });
-
 
   };
 
 
 
-
-
-
   return (
 
-
     <nav className="student-navbar">
-
 
 
       <div className="student-logo">
@@ -183,8 +146,6 @@ function StudentNavbar() {
         🎓 Student Portal
 
       </div>
-
-
 
 
 
@@ -196,14 +157,9 @@ function StudentNavbar() {
 
 
 
-
-
-
-
       {/* Notification Section */}
 
       <div className="notification-box">
-
 
 
         <button
@@ -234,16 +190,10 @@ function StudentNavbar() {
 
 
 
-
-
-
         {
-
           showNotifications &&
 
-
           <div className="notification-dropdown">
-
 
 
             <h3>
@@ -252,10 +202,7 @@ function StudentNavbar() {
 
 
 
-
-
             {
-
               notifications.length === 0 ?
 
 
@@ -269,11 +216,9 @@ function StudentNavbar() {
 
               :
 
-
               (
 
                 notifications.map(file => (
-
 
                   <div
 
@@ -285,8 +230,6 @@ function StudentNavbar() {
 
                   >
 
-
-
                     <strong>
 
                       📄 {file.title}
@@ -294,9 +237,7 @@ function StudentNavbar() {
                     </strong>
 
 
-
                     <br />
-
 
 
                     <small>
@@ -306,9 +247,7 @@ function StudentNavbar() {
                     </small>
 
 
-
                     <br />
-
 
 
                     <small className="click-text">
@@ -318,25 +257,18 @@ function StudentNavbar() {
                     </small>
 
 
-
                   </div>
-
 
                 ))
 
               )
 
-
             }
-
 
 
           </div>
 
-
         }
-
-
 
 
       </div>
@@ -344,13 +276,7 @@ function StudentNavbar() {
 
 
 
-
-
-
-
-
       <ul className="student-links">
-
 
 
         <li>
@@ -362,8 +288,6 @@ function StudentNavbar() {
           </Link>
 
         </li>
-
-
 
 
 
@@ -379,8 +303,6 @@ function StudentNavbar() {
 
 
 
-
-
         <li>
 
           <Link to="/student-profile">
@@ -393,10 +315,7 @@ function StudentNavbar() {
 
 
 
-
-
         <li>
-
 
           <button
 
@@ -410,23 +329,15 @@ function StudentNavbar() {
 
           </button>
 
-
         </li>
-
-
 
 
       </ul>
 
 
-
-
-
     </nav>
 
-
   );
-
 
 }
 

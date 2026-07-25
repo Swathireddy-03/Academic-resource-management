@@ -8,8 +8,10 @@ function CategoryFiles() {
 
   const [files, setFiles] = useState([]);
 
+  const API_URL = "https://academic-resource-management.onrender.com";
+
   const fetchFiles = () => {
-    fetch("http://localhost:5000/materials")
+    fetch(`${API_URL}/materials`)
       .then((res) => res.json())
       .then((data) => {
         const filteredFiles = data.filter(
@@ -25,54 +27,33 @@ function CategoryFiles() {
     fetchFiles();
   }, [category]);
 
-  const deleteFile = async (id)=>{
+  const deleteFile = async (id) => {
+    if (!window.confirm("Delete this file?")) return;
 
-  if(!window.confirm("Delete this file?"))
-  return;
+    try {
+      const response = await fetch(`${API_URL}/materials/${id}`, {
+        method: "DELETE",
+      });
 
+      const data = await response.json();
 
-  try{
+      console.log(data);
 
-    const response = await fetch(
-      `http://localhost:5000/materials/${id}`,
-      {
-        method:"DELETE"
+      if (response.ok) {
+        alert("Deleted successfully");
+
+        setFiles((prev) =>
+          prev.filter((file) => file.id !== id)
+        );
+      } else {
+        alert(data.message);
       }
-    );
-
-
-    const data = await response.json();
-
-    console.log(data);
-
-
-    if(response.ok){
-
-      alert("Deleted successfully");
-
-      setFiles(prev =>
-        prev.filter(
-          file=>file.id !== id
-        )
-      );
-
+    } catch (error) {
+      console.log("DELETE ERROR:", error);
+      alert(error.message);
     }
-    else{
+  };
 
-      alert(data.message);
-
-    }
-
-
-  }
-  catch(error){
-
-  console.log("DELETE ERROR:", error);
-
-  alert(error.message);
-
-}
-};
   return (
     <div className="category-page">
       <button
@@ -101,27 +82,23 @@ function CategoryFiles() {
               key={file.id}
               className="file-card"
             >
-<h3>
-  📄 {file.title}
+              <h3>
+                📄 {file.title}
 
-  {
-    (Date.now() - Number(file.timestamp)) <
-    7 * 24 * 60 * 60 * 1000
-    &&
-    <span className="new-badge">
-      NEW
-    </span>
-  }
+                {(Date.now() - Number(file.timestamp)) <
+                  7 * 24 * 60 * 60 * 1000 && (
+                  <span className="new-badge">
+                    NEW
+                  </span>
+                )}
+              </h3>
 
-</h3>
               <p>
-                <strong>Type:</strong>{" "}
-                {file.description}
+                <strong>Type:</strong> {file.description}
               </p>
 
               <p>
-                <strong>Uploaded:</strong>{" "}
-                {file.timestamp}
+                <strong>Uploaded:</strong> {file.timestamp}
               </p>
 
               <div
@@ -131,17 +108,15 @@ function CategoryFiles() {
                   marginTop: "10px",
                 }}
               >
-                
-
                 <button
-  className="delete-btn"
-  onClick={() => {
-    console.log("DELETE CLICKED:", file.id);
-    deleteFile(file.id);
-  }}
->
-  🗑 Delete
-</button>
+                  className="delete-btn"
+                  onClick={() => {
+                    console.log("DELETE CLICKED:", file.id);
+                    deleteFile(file.id);
+                  }}
+                >
+                  🗑 Delete
+                </button>
               </div>
             </div>
           ))}
