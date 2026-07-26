@@ -314,13 +314,72 @@ app.delete("/materials/:id",(req,res)=>{
 
 
 
+
 // ===============================
-// CONTACT ROUTES (keep if already added)
+// CONTACT ROUTES
 // ===============================
 
-// If you already have contact routes in another file,
-// keep them there. Add them here only if needed.
+// Send Contact Message
+app.post("/contact", (req, res) => {
+    const { name, email, message } = req.body;
 
+    db.query(
+        "INSERT INTO contact (name, email, message) VALUES (?, ?, ?)",
+        [name, email, message],
+        (err) => {
+            if (err) {
+                console.log(err);
+                return res.status(500).json({
+                    success: false,
+                    message: "Server Error",
+                });
+            }
+
+            res.json({
+                success: true,
+                message: "Message Sent Successfully",
+            });
+        }
+    );
+});
+
+// Get All Messages
+app.get("/contact", (req, res) => {
+    db.query(
+        "SELECT * FROM contact ORDER BY created_at DESC",
+        (err, result) => {
+            if (err) {
+                console.log(err);
+                return res.status(500).json({
+                    success: false,
+                });
+            }
+
+            res.json(result);
+        }
+    );
+});
+
+// Delete Message
+app.delete("/contact/:id", (req, res) => {
+    db.query(
+        "DELETE FROM contact WHERE id=?",
+        [req.params.id],
+        (err) => {
+            if (err) {
+                console.log(err);
+                return res.status(500).json({
+                    success: false,
+                });
+            }
+
+            res.json({
+                success: true,
+                message: "Message Deleted Successfully",
+            });
+        }
+    );
+});
 
 
 
