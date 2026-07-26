@@ -3,7 +3,10 @@ import { useNavigate } from "react-router-dom";
 import "./Materials.css";
 import developersLogo from "../assets/developers-logo.jpeg";
 
-const API_URL = "https://academic-resource-management.onrender.com";
+
+const API_URL =
+  "https://academic-resource-management.onrender.com";
+
 
 const categories = [
   "PowerPoint PPTs",
@@ -13,275 +16,456 @@ const categories = [
 ];
 
 
+
 const Materials = () => {
 
-  return (
-    <div className="materials-page">
 
-      <h1 className="dashboard-title">
-        Materials Dashboard
-      </h1>
+return (
+
+<div className="materials-page">
 
 
-      <div className="categories">
-
-        {categories.map((category)=>(
-          <CategoryBox
-            key={category}
-            category={category}
-          />
-        ))}
-
-      </div>
+<h1 className="dashboard-title">
+Materials Dashboard
+</h1>
 
 
-      <footer className="footer">
-
-        <div className="developers-logo-container">
-
-          <img
-            src={developersLogo}
-            alt="Developers Logo"
-            className="developers-logo"
-          />
-
-        </div>
 
 
-        <p className="footer-text">
-          © {new Date().getFullYear()} EduVault. All Rights Reserved.
-        </p>
+<div className="categories">
 
-      </footer>
 
-    </div>
-  );
+{
+categories.map(category=>(
+
+<CategoryBox
+
+key={category}
+
+category={category}
+
+/>
+
+))
+
+}
+
+
+</div>
+
+
+
+
+
+<footer className="footer">
+
+
+<div className="developers-logo-container">
+
+
+<img
+
+src={developersLogo}
+
+alt="Developers Logo"
+
+className="developers-logo"
+
+/>
+
+
+</div>
+
+
+
+
+<p className="footer-text">
+
+© {new Date().getFullYear()} EduVault. All Rights Reserved.
+
+</p>
+
+
+
+</footer>
+
+
+
+</div>
+
+);
+
+
 };
+
+
+
 
 
 
 const CategoryBox = ({category})=>{
 
-  const [file,setFile] = useState(null);
 
-  const navigate = useNavigate();
+const [file,setFile] = useState(null);
 
 
-  const submitFile = async()=>{
+const navigate = useNavigate();
 
-    if(!file){
 
-      alert("Please select a file before submitting!");
-      return;
 
-    }
 
 
-    try{
+// UPLOAD FILE
 
+const submitFile = async()=>{
 
-      const formData = new FormData();
 
+if(!file){
 
-      formData.append(
-        "file",
-        file
-      );
+alert(
+"Please select a file first!"
+);
 
+return;
 
-      formData.append(
-        "title",
-        file.name
-      );
+}
 
 
-      formData.append(
-        "category",
-        category
-      );
 
 
-      formData.append(
-        "description",
-        file.type
-      );
+try{
 
 
+const formData =
+new FormData();
 
-      const response = await fetch(
-        `${API_URL}/upload`,
-        {
-          method:"POST",
-          body:formData
-        }
-      );
 
 
+formData.append(
+"file",
+file
+);
 
-      const data = await response.json();
 
 
-      console.log(
-        "UPLOAD RESPONSE:",
-        data
-      );
+formData.append(
+"title",
+file.name
+);
 
 
 
-      if(response.ok){
+formData.append(
+"category",
+category
+);
 
 
-        alert(
-          "File uploaded successfully!"
-        );
 
+formData.append(
+"description",
+file.type
+);
 
-        setFile(null);
 
 
-        // reset input
-        document.getElementById(
-          category
-        ).value="";
 
 
-      }
-      else{
 
+const response =
+await fetch(
 
-        alert(
-          data.message ||
-          "Upload failed"
-        );
+`${API_URL}/upload`,
 
-      }
+{
 
+method:"POST",
 
-    }
-    catch(error){
+body:formData
 
-      console.log(error);
+}
 
-      alert(
-        "Upload failed"
-      );
+);
 
-    }
 
-  };
 
 
 
-  return(
+const data =
+await response.json();
 
-    <div className="category-card">
 
 
-      <h2
-        className="category-title"
-        onClick={()=>
-          navigate(
-            `/materials/${encodeURIComponent(category)}`
-          )
-        }
-      >
 
-        {category}
 
-      </h2>
+console.log(
+"UPLOAD RESPONSE:",
+data
+);
 
 
 
-      <input
 
-        id={category}
 
-        type="file"
+if(response.ok){
 
-        onChange={(e)=>
-          setFile(
-            e.target.files[0]
-          )
-        }
 
-      />
 
+alert(
+"File uploaded successfully!"
+);
 
 
-      <div className="btn-group">
 
 
-        <button
+setFile(null);
 
-          className="upload-btn"
 
-          onClick={()=>{
 
-            if(file){
+// clear input
 
-              alert(
-                `${file.name} selected. Click Submit to upload.`
-              );
+document.getElementById(
+category
+).value="";
 
-            }
-            else{
 
-              alert(
-                "Please select a file first!"
-              );
 
-            }
+// refresh page
 
-          }}
+window.location.reload();
 
-        >
 
-          Upload
 
-        </button>
+}
 
+else{
 
 
-        <button
+alert(
 
-          className="view-btn"
+data.message ||
 
-          onClick={()=>
-            navigate(
-              `/materials/${encodeURIComponent(category)}`
-            )
-          }
+"Upload failed"
 
-        >
+);
 
-          View Files
 
-        </button>
+}
 
 
 
+}
 
-        <button
+catch(error){
 
-          className="submit-card-btn"
 
-          onClick={submitFile}
+console.log(error);
 
-        >
 
-          Submit
+alert(
+"Upload failed"
+);
 
-        </button>
 
+}
 
-      </div>
 
-
-    </div>
-
-  );
 
 };
+
+
+
+
+
+
+return(
+
+
+<div className="category-card">
+
+
+
+
+
+<h2
+
+className="category-title"
+
+onClick={()=>
+
+
+navigate(
+
+`/materials/${encodeURIComponent(category)}`
+
+)
+
+
+}
+
+>
+
+
+{category}
+
+
+</h2>
+
+
+
+
+
+
+
+<input
+
+
+id={category}
+
+
+type="file"
+
+
+onChange={(e)=>
+
+
+setFile(
+e.target.files[0]
+)
+
+
+}
+
+
+/>
+
+
+
+
+
+
+
+
+<div className="btn-group">
+
+
+
+
+
+
+<button
+
+className="upload-btn"
+
+onClick={()=>{
+
+
+if(file){
+
+
+alert(
+
+`${file.name} selected`
+
+);
+
+
+}
+
+else{
+
+
+alert(
+"Please select a file first!"
+);
+
+
+}
+
+
+}}
+
+
+>
+
+
+Select File
+
+
+</button>
+
+
+
+
+
+
+
+<button
+
+className="view-btn"
+
+onClick={()=>
+
+
+navigate(
+
+`/materials/${encodeURIComponent(category)}`
+
+)
+
+
+}
+
+
+>
+
+
+View Files
+
+
+</button>
+
+
+
+
+
+
+
+<button
+
+className="submit-card-btn"
+
+onClick={submitFile}
+
+
+>
+
+
+Submit Upload
+
+
+</button>
+
+
+
+
+
+</div>
+
+
+
+
+
+</div>
+
+
+
+);
+
+
+};
+
+
 
 
 export default Materials;
