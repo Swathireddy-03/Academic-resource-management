@@ -18,12 +18,14 @@ function StudentFiles() {
     ) || []
   );
 
+  // ============================
+  // FETCH FILES
+  // ============================
+
   useEffect(() => {
     fetch(`${API_URL}/materials`)
       .then((res) => res.json())
       .then((data) => {
-        console.log("Materials:", data);
-
         setFiles(data);
 
         const favs =
@@ -41,11 +43,11 @@ function StudentFiles() {
         );
       })
       .catch((err) => console.log(err));
-
   }, [studentRollNo]);
 
-
-  // ---------------- FAVORITE ----------------
+  // ============================
+  // FAVORITES
+  // ============================
 
   const toggleFavorite = (file) => {
     let updatedFavorites;
@@ -71,8 +73,9 @@ function StudentFiles() {
     );
   };
 
-
-  // ---------------- SEARCH ----------------
+  // ============================
+  // SEARCH
+  // ============================
 
   const filteredFiles = files.filter(
     (file) =>
@@ -84,11 +87,11 @@ function StudentFiles() {
         .includes(searchTerm.toLowerCase())
   );
 
-
-  // ---------------- PREVIEW ----------------
+  // ============================
+  // PREVIEW
+  // ============================
 
   const handlePreview = (file) => {
-
     if (!file.file_url) {
       alert("File not found.");
       return;
@@ -103,28 +106,23 @@ function StudentFiles() {
       url.endsWith(".png") ||
       url.endsWith(".gif")
     ) {
-
       window.open(file.file_url, "_blank");
-
     } else {
-
       alert(
         "Preview is not available for this file type.\nPlease download the file."
       );
-
     }
   };
 
-
-  // ---------------- DOWNLOAD ----------------
+  // ============================
+  // DOWNLOAD
+  // ============================
 
   const handleDownload = (file) => {
-
     if (!file.file_url) {
       alert("File not found.");
       return;
     }
-
 
     const currentDownloads =
       Number(
@@ -133,67 +131,46 @@ function StudentFiles() {
         )
       ) || 0;
 
-
     localStorage.setItem(
       `downloadCount_${studentRollNo}`,
       currentDownloads + 1
     );
-
 
     const downloadUrl = file.file_url.replace(
       "/upload/",
       "/upload/fl_attachment/"
     );
 
-
     const link = document.createElement("a");
-
     link.href = downloadUrl;
     link.download = file.title;
 
     document.body.appendChild(link);
-
     link.click();
-
     document.body.removeChild(link);
-
   };
-
-
-  return (
-
+    return (
     <div className="student-files-container">
 
-      <h1>
-        Available Materials
-      </h1>
-
+      <h1>Available Materials</h1>
 
       <h2 className="fav-title">
         ⭐ My Favorites ({favorites.length})
       </h2>
 
-
       <div className="search-container">
-
         <input
           type="text"
           placeholder="🔍 Search by file name or category..."
           value={searchTerm}
-          onChange={(e) =>
-            setSearchTerm(e.target.value)
-          }
+          onChange={(e) => setSearchTerm(e.target.value)}
           className="search-input"
         />
-
       </div>
-
-
 
       <table className="files-table">
 
         <thead>
-
           <tr>
             <th>Category</th>
             <th>File Name</th>
@@ -202,150 +179,122 @@ function StudentFiles() {
             <th>Download</th>
             <th>Favorite</th>
           </tr>
-
         </thead>
-
-
 
         <tbody>
 
-        {filteredFiles.length > 0 ? (
+          {filteredFiles.length > 0 ? (
 
-          filteredFiles.map((file) => (
+            filteredFiles.map((file) => {
 
-            <tr key={file.id}>
+              const isNew =
+                file.timestamp &&
+                Date.now() -
+                  new Date(file.timestamp).getTime() <
+                  7 * 24 * 60 * 60 * 1000;
 
+              return (
 
-              <td>
-                {file.category}
+                <tr key={file.id}>
+
+                  <td>{file.category}</td>
+
+                  <td>
+                    {file.title}
+
+                    {isNew && (
+                      <span className="new-badge">
+                        NEW
+                      </span>
+                    )}
+                  </td>
+
+                  <td>
+                    {file.timestamp
+                      ? new Date(file.timestamp).toLocaleString(
+                          "en-IN",
+                          {
+                            timeZone: "Asia/Kolkata",
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                            hour12: true,
+                          }
+                        )
+                      : "Recently Uploaded"}
+                  </td>
+
+                  <td>
+                    <button
+                      className="preview-btn"
+                      onClick={() => handlePreview(file)}
+                    >
+                      👁 Preview
+                    </button>
+                  </td>
+
+                  <td>
+                    <button
+                      className="download-btn"
+                      onClick={() => handleDownload(file)}
+                    >
+                      ⬇ Download
+                    </button>
+                  </td>
+
+                  <td>
+                    <button
+                      className="favorite-btn"
+                      onClick={() => toggleFavorite(file)}
+                    >
+                      {favorites.find(
+                        (f) => f.id === file.id
+                      )
+                        ? "❤️"
+                        : "🤍"}
+                    </button>
+                  </td>
+
+                </tr>
+
+              );
+            })
+
+          ) : (
+
+            <tr>
+              <td colSpan="6" className="not-found">
+                ❌ No materials found for "<b>{searchTerm}</b>"
               </td>
-
-
-              <td>
-                {file.title}
-              </td>
-
-
-              <td>
-
-                {file.timestamp
-                  ? isNaN(file.timestamp)
-                    ? new Date(file.timestamp).toLocaleString()
-                    : new Date(
-                        Number(file.timestamp)
-                      ).toLocaleString()
-                  : "Recently uploaded"}
-
-              </td>
-
-
-
-              <td>
-
-                <button
-                  className="preview-btn"
-                  onClick={() =>
-                    handlePreview(file)
-                  }
-                >
-                  👁 Preview
-                </button>
-
-              </td>
-
-
-
-              <td>
-
-                <button
-                  className="download-btn"
-                  onClick={() =>
-                    handleDownload(file)
-                  }
-                >
-                  ⬇ Download
-                </button>
-
-              </td>
-
-
-
-              <td>
-
-                <button
-                  className="favorite-btn"
-                  onClick={() =>
-                    toggleFavorite(file)
-                  }
-                >
-
-                  {favorites.find(
-                    (f) => f.id === file.id
-                  )
-                    ? "❤️"
-                    : "🤍"}
-
-                </button>
-
-              </td>
-
-
             </tr>
 
-          ))
-
-        ) : (
-
-          <tr>
-
-            <td
-              colSpan="6"
-              className="not-found"
-            >
-              ❌ No materials found for "
-              <b>{searchTerm}</b>"
-            </td>
-
-          </tr>
-
-        )}
+          )}
 
         </tbody>
 
-
       </table>
-
-
-
 
       <footer className="footer">
 
         <div className="developers-logo-container">
-
           <img
             src={developersLogo}
             alt="Developers Logo"
             className="developers-logo"
           />
-
         </div>
 
-
         <p className="footer-text">
-
           © {new Date().getFullYear()} EduVault. All Rights Reserved.
-
         </p>
-
 
       </footer>
 
-
     </div>
-
   );
-
 }
-
 
 export default StudentFiles;

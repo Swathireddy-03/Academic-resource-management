@@ -210,3 +210,19 @@ body {
   font-size:15px;
   font-weight:600;
 }
+.new-badge {
+  margin-left: 8px;
+  background: #ff3b30;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: bold;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.6;
+  }
+}

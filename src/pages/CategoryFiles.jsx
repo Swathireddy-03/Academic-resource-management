@@ -37,8 +37,6 @@ function CategoryFiles() {
 
       const data = await response.json();
 
-      console.log(data);
-
       if (response.ok) {
         alert("Deleted successfully");
 
@@ -49,8 +47,8 @@ function CategoryFiles() {
         alert(data.message);
       }
     } catch (error) {
-      console.log("DELETE ERROR:", error);
-      alert(error.message);
+      console.log(error);
+      alert("Delete failed");
     }
   };
 
@@ -85,7 +83,8 @@ function CategoryFiles() {
               <h3>
                 📄 {file.title}
 
-                {(Date.now() - Number(file.timestamp)) <
+                {(Date.now() -
+                  new Date(file.timestamp).getTime()) <
                   7 * 24 * 60 * 60 * 1000 && (
                   <span className="new-badge">
                     NEW
@@ -98,7 +97,20 @@ function CategoryFiles() {
               </p>
 
               <p>
-                <strong>Uploaded:</strong> {file.timestamp}
+                <strong>Uploaded:</strong>{" "}
+                {new Date(file.timestamp).toLocaleString(
+                  "en-IN",
+                  {
+                    timeZone: "Asia/Kolkata",
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: true,
+                  }
+                )}
               </p>
 
               <div
@@ -110,10 +122,7 @@ function CategoryFiles() {
               >
                 <button
                   className="delete-btn"
-                  onClick={() => {
-                    console.log("DELETE CLICKED:", file.id);
-                    deleteFile(file.id);
-                  }}
+                  onClick={() => deleteFile(file.id)}
                 >
                   🗑 Delete
                 </button>

@@ -47,11 +47,12 @@ cloudinary.config({
 // ===============================
 
 const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
+  cloudinary,
   params: {
     folder: "EduVault",
     resource_type: "auto",
-    public_id: (req, file) => file.originalname,
+    public_id: (req, file) =>
+      `${Date.now()}-${file.originalname}`,
   },
 });
 
@@ -64,16 +65,24 @@ const upload = multer({
 // ===============================
 
 app.get("/materials", (req, res) => {
-  db.query("SELECT * FROM materials", (err, result) => {
+  const sql = `
+    SELECT *
+    FROM materials
+    ORDER BY timestamp DESC
+  `;
+
+  db.query(sql, (err, result) => {
     if (err) {
       console.log(err);
-      return res.status(500).json(err);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to fetch materials",
+      });
     }
 
     res.json(result);
   });
 });
-
 // ===============================
 // UPLOAD MATERIAL
 // ===============================
@@ -81,6 +90,7 @@ app.get("/materials", (req, res) => {
 app.post("/upload", upload.single("file"), (req, res) => {
   if (!req.file) {
     return res.status(400).json({
+      success: false,
       message: "No file uploaded",
     });
   }
@@ -91,7 +101,7 @@ app.post("/upload", upload.single("file"), (req, res) => {
   const sql = `
     INSERT INTO materials
     (title, category, file_url, public_id, description, timestamp)
-    VALUES (?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, NOW())
   `;
 
   const values = [
@@ -100,18 +110,22 @@ app.post("/upload", upload.single("file"), (req, res) => {
     fileUrl,
     public_id,
     req.body.description,
-    new Date(),
   ];
 
   db.query(sql, values, (err, result) => {
     if (err) {
       console.log(err);
-      return res.status(500).json(err);
+
+      return res.status(500).json({
+        success: false,
+        message: "Upload failed",
+      });
     }
 
     res.json({
       success: true,
       message: "Upload successful",
+      id: result.insertId,
     });
   });
 });
@@ -124,7 +138,7 @@ app.delete("/materials/:id", (req, res) => {
   const id = req.params.id;
 
   db.query(
-    "DELETE FROM materials WHERE id=?",
+    "DELETE FROM materials WHERE id = ?",
     [id],
     (err, result) => {
       if (err) {
@@ -150,7 +164,6 @@ app.delete("/materials/:id", (req, res) => {
     }
   );
 });
-
 // ===============================
 // SEND CONTACT MESSAGE
 // ===============================
@@ -158,10 +171,13 @@ app.delete("/materials/:id", (req, res) => {
 app.post("/contact", (req, res) => {
   const { name, email, message } = req.body;
 
-  const sql =
-    "INSERT INTO contact_messages (name, email, message) VALUES (?, ?, ?)";
+  const sql = `
+    INSERT INTO contact_messages
+    (name, email, message)
+    VALUES (?, ?, ?)
+  `;
 
-  db.query(sql, [name, email, message], (err, result) => {
+  db.query(sql, [name, email, message], (err) => {
     if (err) {
       console.log(err);
 
@@ -183,21 +199,24 @@ app.post("/contact", (req, res) => {
 // ===============================
 
 app.get("/contact", (req, res) => {
-  db.query(
-    "SELECT * FROM contact_messages ORDER BY created_at DESC",
-    (err, result) => {
-      if (err) {
-        console.log(err);
+  const sql = `
+    SELECT *
+    FROM contact_messages
+    ORDER BY created_at DESC
+  `;
 
-        return res.status(500).json({
-          success: false,
-          message: "Server Error",
-        });
-      }
+  db.query(sql, (err, result) => {
+    if (err) {
+      console.log(err);
 
-      res.json(result);
+      return res.status(500).json({
+        success: false,
+        message: "Server Error",
+      });
     }
-  );
+
+    res.json(result);
+  });
 });
 
 // ===============================
@@ -208,7 +227,7 @@ app.delete("/contact/:id", (req, res) => {
   const id = req.params.id;
 
   db.query(
-    "DELETE FROM contact_messages WHERE id=?",
+    "DELETE FROM contact_messages WHERE id = ?",
     [id],
     (err, result) => {
       if (err) {
@@ -233,6 +252,14 @@ app.delete("/contact/:id", (req, res) => {
       });
     }
   );
+});
+
+// ===============================
+// DEFAULT ROUTE
+// ===============================
+
+app.get("/", (req, res) => {
+  res.send("EduVault Backend API is Running 🚀");
 });
 
 // ===============================
