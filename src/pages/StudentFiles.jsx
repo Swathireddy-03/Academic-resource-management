@@ -30,7 +30,6 @@ function StudentFiles() {
 
         setFiles(data);
 
-
         const favs =
           JSON.parse(
             localStorage.getItem(
@@ -58,29 +57,28 @@ function StudentFiles() {
 
 
 
+
   // FAVORITE
 
-  const toggleFavorite = (file)=>{
+  const toggleFavorite = (file) => {
+
+    let updatedFavorites;
 
 
-    let updated;
-
-
-    if(
+    if (
       favorites.some(
-        f=>f.id===file.id
+        f => f.id === file.id
       )
-    ){
+    ) {
 
-      updated =
+      updatedFavorites =
         favorites.filter(
-          f=>f.id!==file.id
+          f => f.id !== file.id
         );
 
-    }
-    else{
+    } else {
 
-      updated=[
+      updatedFavorites = [
         ...favorites,
         file
       ];
@@ -88,19 +86,18 @@ function StudentFiles() {
     }
 
 
-
-    setFavorites(updated);
+    setFavorites(updatedFavorites);
 
 
     localStorage.setItem(
       `favorites_${studentRollNo}`,
-      JSON.stringify(updated)
+      JSON.stringify(updatedFavorites)
     );
 
 
     localStorage.setItem(
       `favoriteCount_${studentRollNo}`,
-      updated.length
+      updatedFavorites.length
     );
 
   };
@@ -108,24 +105,26 @@ function StudentFiles() {
 
 
 
+
+
   // SEARCH
 
   const filteredFiles =
-    files.filter(file=>
+    files.filter(file =>
 
       file.title
-      ?.toLowerCase()
-      .includes(
-        searchTerm.toLowerCase()
-      )
+        ?.toLowerCase()
+        .includes(
+          searchTerm.toLowerCase()
+        )
 
       ||
 
       file.category
-      ?.toLowerCase()
-      .includes(
-        searchTerm.toLowerCase()
-      )
+        ?.toLowerCase()
+        .includes(
+          searchTerm.toLowerCase()
+        )
 
     );
 
@@ -133,12 +132,12 @@ function StudentFiles() {
 
 
 
+
   // PREVIEW
 
-  const handlePreview=(file)=>{
+  const handlePreview = (file) => {
 
-
-    if(!file.file_url){
+    if (!file.file_url) {
 
       alert("File not found");
       return;
@@ -160,16 +159,15 @@ function StudentFiles() {
 
   // DOWNLOAD
 
-  const handleDownload=(file)=>{
+  const handleDownload = (file) => {
 
 
-    if(!file.file_url){
+    if (!file.file_url) {
 
       alert("File not found");
       return;
 
     }
-
 
 
     const count =
@@ -183,12 +181,12 @@ function StudentFiles() {
 
     localStorage.setItem(
       `downloadCount_${studentRollNo}`,
-      count+1
+      count + 1
     );
 
 
 
-    const url =
+    const downloadUrl =
       file.file_url.replace(
         "/upload/",
         "/upload/fl_attachment/"
@@ -200,9 +198,9 @@ function StudentFiles() {
       document.createElement("a");
 
 
-    link.href=url;
+    link.href = downloadUrl;
 
-    link.download=file.title;
+    link.download = file.title;
 
 
     document.body.appendChild(link);
@@ -210,7 +208,6 @@ function StudentFiles() {
     link.click();
 
     document.body.removeChild(link);
-
 
   };
 
@@ -222,348 +219,346 @@ function StudentFiles() {
 
   return (
 
-<div className="student-files-container">
+    <div className="student-files-container">
 
 
-<h1>
-Available Materials
-</h1>
+      <h1>
+        Available Materials
+      </h1>
 
 
 
-<h2 className="fav-title">
 
-⭐ My Favorites ({favorites.length})
+      <h2 className="fav-title">
 
-</h2>
+        ⭐ My Favorites ({favorites.length})
 
+      </h2>
 
 
 
-<div className="search-container">
 
-<input
 
-className="search-input"
+      <div className="search-container">
 
-placeholder="🔍 Search by file name or category..."
 
-value={searchTerm}
+        <input
 
-onChange={
-e=>setSearchTerm(e.target.value)
-}
+          className="search-input"
 
-/>
+          placeholder="🔍 Search by file name or category..."
 
-</div>
+          value={searchTerm}
 
+          onChange={
+            (e) => setSearchTerm(e.target.value)
+          }
 
+        />
 
 
+      </div>
 
-<table className="files-table">
 
 
-<thead>
 
-<tr>
 
-<th>
-Category
-</th>
 
-<th>
-File Name
-</th>
+      <table className="files-table">
 
-<th>
-Uploaded Time
-</th>
 
-<th>
-Preview
-</th>
+        <thead>
 
-<th>
-Download
-</th>
+          <tr>
 
-<th>
-Favorite
-</th>
+            <th>
+              Category
+            </th>
 
+            <th>
+              File Name
+            </th>
 
-</tr>
+            <th>
+              Uploaded Date
+            </th>
 
-</thead>
+            <th>
+              Preview
+            </th>
 
+            <th>
+              Download
+            </th>
 
+            <th>
+              Favorite
+            </th>
 
 
+          </tr>
 
-<tbody>
 
+        </thead>
 
-{
-filteredFiles.length>0
 
-?
 
-filteredFiles.map(file=>{
 
 
-const isNew =
-file.timestamp &&
-(
-Date.now() -
-new Date(file.timestamp).getTime()
-)
-<
-7*24*60*60*1000;
+        <tbody>
 
 
+        {
 
-return(
+          filteredFiles.length > 0 ?
 
-<tr key={file.id}>
 
+          filteredFiles.map(file => {
 
-<td>
-{file.category}
-</td>
 
+            const isNew =
+              file.timestamp &&
+              (
+                Date.now() -
+                new Date(file.timestamp).getTime()
+              )
+              <
+              7 * 24 * 60 * 60 * 1000;
 
 
-<td>
 
+            return (
 
-{file.title}
+              <tr key={file.id}>
 
 
+                <td>
+                  {file.category}
+                </td>
 
-{
-isNew &&
 
-<span className="new-badge">
-NEW
-</span>
 
-}
 
 
-</td>
+                <td>
 
+                  {file.title}
 
 
+                  {
+                    isNew &&
 
+                    <span className="new-badge">
+                      NEW
+                    </span>
 
-<td>
+                  }
 
 
-{
-file.timestamp
+                </td>
 
-?
 
-new Date(
-file.timestamp
-).toLocaleString(
-"en-IN",
-{
 
-timeZone:"Asia/Kolkata",
 
-day:"2-digit",
 
-month:"2-digit",
+                <td>
 
-year:"numeric",
+                  {
+                    file.timestamp
 
-hour:"2-digit",
+                    ?
 
-minute:"2-digit",
+                    new Date(
+                      file.timestamp
+                    ).toLocaleDateString(
+                      "en-IN",
+                      {
+                        day:"2-digit",
+                        month:"2-digit",
+                        year:"numeric"
+                      }
+                    )
 
-second:"2-digit",
+                    :
 
-hour12:true
+                    "Recently Uploaded"
+                  }
 
-}
 
-)
+                </td>
 
-:
 
-"Recently Uploaded"
 
-}
 
 
-</td>
 
+                <td>
 
+                  <button
 
+                    className="preview-btn"
 
+                    onClick={
+                      () => handlePreview(file)
+                    }
 
+                  >
 
-<td>
+                    👁 Preview
 
-<button
+                  </button>
 
-className="preview-btn"
 
-onClick={
-()=>handlePreview(file)
-}
+                </td>
 
->
 
-👁 Preview
 
-</button>
 
 
-</td>
 
 
+                <td>
 
+                  <button
 
+                    className="download-btn"
 
+                    onClick={
+                      () => handleDownload(file)
+                    }
 
+                  >
 
-<td>
+                    ⬇ Download
 
 
-<button
+                  </button>
 
-className="download-btn"
 
-onClick={
-()=>handleDownload(file)
-}
+                </td>
 
->
 
 
-⬇ Download
 
 
-</button>
 
 
-</td>
+                <td>
 
 
+                  <button
 
+                    className="favorite-btn"
 
+                    onClick={
+                      () => toggleFavorite(file)
+                    }
 
+                  >
 
-<td>
 
+                    {
 
-<button
+                      favorites.some(
+                        f => f.id === file.id
+                      )
 
-className="favorite-btn"
+                      ?
 
-onClick={
-()=>toggleFavorite(file)
-}
+                      "❤️"
 
->
+                      :
 
+                      "🤍"
 
-{
+                    }
 
-favorites.some(
-f=>f.id===file.id
-)
 
-?
+                  </button>
 
-"❤️"
 
-:
+                </td>
 
-"🤍"
 
-}
 
 
-</button>
 
+              </tr>
 
-</td>
 
+            );
 
 
+          })
 
-</tr>
 
+          :
 
-);
 
+          <tr>
 
-})
+            <td
+              colSpan="6"
+              className="not-found"
+            >
 
+              ❌ No materials found
 
-:
+            </td>
 
+          </tr>
 
-<tr>
 
-<td colSpan="6"
-className="not-found">
+        }
 
-❌ No materials found
 
-</td>
+        </tbody>
 
-</tr>
 
+      </table>
 
-}
 
 
 
-</tbody>
 
 
-</table>
 
+      <footer className="footer">
 
 
+        <div className="developers-logo-container">
 
+          <img
 
+            src={developersLogo}
 
-<footer className="footer">
+            alt="Developers Logo"
 
+            className="developers-logo"
 
-<img
+          />
 
-src={developersLogo}
+        </div>
 
-alt="Developers Logo"
 
-className="developers-logo"
 
-/>
 
+        <p className="footer-text">
 
-<p className="footer-text">
+          © {new Date().getFullYear()} EduVault. All Rights Reserved.
 
-© {new Date().getFullYear()} EduVault. All Rights Reserved.
+        </p>
 
-</p>
 
 
-</footer>
+      </footer>
 
 
 
-</div>
+    </div>
 
 
-);
+  );
 
 
 }
