@@ -21,11 +21,12 @@ app.use(express.json());
 // ===============================
 
 const db = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
+  host: process.env.autorack.proxy.rlwy.net,
+  user: process.env.root,
+  password: process.env.AbqcoSEQpzNliJHsxRvGnGaaVCaQwzcj,
+  database: process.env.railway,
+ 
+  port: process.env.31293,
 
   waitForConnections: true,
   connectionLimit: 10,
