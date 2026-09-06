@@ -9,26 +9,36 @@ const { CloudinaryStorage } = require("multer-storage-cloudinary");
 
 const app = express();
 
+// ===============================
+// MIDDLEWARE
+// ===============================
+
 app.use(cors());
 app.use(express.json());
 
 // ===============================
-// MYSQL CONNECTION (RAILWAY)
+// MYSQL CONNECTION - RAILWAY
 // ===============================
 
-const db = mysql.createConnection({
+const db = mysql.createPool({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   port: process.env.DB_PORT,
+
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
 });
 
-db.connect((err) => {
+// Test database connection
+db.getConnection((err, connection) => {
   if (err) {
-    console.log("Database connection failed:", err.message);
+    console.log("❌ Database connection failed:", err.message);
   } else {
-    console.log("MySQL Connected Successfully");
+    console.log("✅ MySQL Connected Successfully");
+    connection.release();
   }
 });
 
@@ -47,17 +57,20 @@ cloudinary.config({
 // ===============================
 
 const storage = new CloudinaryStorage({
-  cloudinary,
+  cloudinary: cloudinary,
+
   params: {
     folder: "EduVault",
     resource_type: "auto",
-    public_id: (req, file) =>
-      `${Date.now()}-${file.originalname}`,
+
+    public_id: (req, file) => {
+      return `${Date.now()}-${file.originalname}`;
+    },
   },
 });
 
 const upload = multer({
-  storage,
+  storage: storage,
 });
 
 // ===============================
@@ -73,7 +86,8 @@ app.get("/materials", (req, res) => {
 
   db.query(sql, (err, result) => {
     if (err) {
-      console.log(err);
+      console.log("❌ Fetch materials error:", err.message);
+
       return res.status(500).json({
         success: false,
         message: "Failed to fetch materials",
@@ -83,17 +97,25 @@ app.get("/materials", (req, res) => {
     res.json(result);
   });
 });
+
 // ===============================
 // UPLOAD MATERIAL
 // ===============================
 
 app.post("/upload", upload.single("file"), (req, res) => {
+  console.log("📁 Upload request received");
+
   if (!req.file) {
+    console.log("❌ No file uploaded");
+
     return res.status(400).json({
       success: false,
       message: "No file uploaded",
     });
   }
+
+  console.log("✅ File uploaded to Cloudinary");
+  console.log("File:", req.file.originalname);
 
   const fileUrl = req.file.path;
   const public_id = req.file.filename;
@@ -114,13 +136,16 @@ app.post("/upload", upload.single("file"), (req, res) => {
 
   db.query(sql, values, (err, result) => {
     if (err) {
-      console.log(err);
+      console.log("❌ Database upload error:", err.message);
 
       return res.status(500).json({
         success: false,
         message: "Upload failed",
       });
     }
+
+    console.log("✅ Material saved in database");
+    console.log("Material ID:", result.insertId);
 
     res.json({
       success: true,
@@ -142,7 +167,7 @@ app.delete("/materials/:id", (req, res) => {
     [id],
     (err, result) => {
       if (err) {
-        console.log(err);
+        console.log("❌ Delete material error:", err.message);
 
         return res.status(500).json({
           success: false,
@@ -164,6 +189,7 @@ app.delete("/materials/:id", (req, res) => {
     }
   );
 });
+
 // ===============================
 // SEND CONTACT MESSAGE
 // ===============================
@@ -177,21 +203,25 @@ app.post("/contact", (req, res) => {
     VALUES (?, ?, ?)
   `;
 
-  db.query(sql, [name, email, message], (err) => {
-    if (err) {
-      console.log(err);
+  db.query(
+    sql,
+    [name, email, message],
+    (err, result) => {
+      if (err) {
+        console.log("❌ Contact insert error:", err.message);
 
-      return res.status(500).json({
-        success: false,
-        message: "Server Error",
+        return res.status(500).json({
+          success: false,
+          message: "Server Error",
+        });
+      }
+
+      res.json({
+        success: true,
+        message: "Message Sent Successfully",
       });
     }
-
-    res.json({
-      success: true,
-      message: "Message Sent Successfully",
-    });
-  });
+  );
 });
 
 // ===============================
@@ -207,7 +237,7 @@ app.get("/contact", (req, res) => {
 
   db.query(sql, (err, result) => {
     if (err) {
-      console.log(err);
+      console.log("❌ Contact fetch error:", err.message);
 
       return res.status(500).json({
         success: false,
@@ -231,7 +261,7 @@ app.delete("/contact/:id", (req, res) => {
     [id],
     (err, result) => {
       if (err) {
-        console.log(err);
+        console.log("❌ Contact delete error:", err.message);
 
         return res.status(500).json({
           success: false,
@@ -269,5 +299,5 @@ app.get("/", (req, res) => {
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`🚀 Server running on port ${PORT}`);
 });
