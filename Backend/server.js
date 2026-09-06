@@ -21,12 +21,11 @@ app.use(express.json());
 // ===============================
 
 const db = mysql.createPool({
-  host: process.env.autorack.proxy.rlwy.net,
-  user: process.env.root,
-  password: process.env.AbqcoSEQpzNliJHsxRvGnGaaVCaQwzcj,
-  database: process.env.railway,
- 
- port: 31293,
+  host: "autorack.proxy.rlwy.net",
+  user: "root",
+  password: "AbqcoSEQpzNliJHsxRvGnGaaVCaQwzcj",
+  database: "railway",
+  port: 31293,
 
   waitForConnections: true,
   connectionLimit: 10,
@@ -48,11 +47,10 @@ db.getConnection((err, connection) => {
 // ===============================
 
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
+  cloud_name: "f6eaf2ma",
+  api_key: "429535624838853",
+  api_secret: "N_uDcFibalgUCE0cmymgRWz4Uig",
 });
-
 // ===============================
 // CLOUDINARY STORAGE
 // ===============================
