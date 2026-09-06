@@ -26,7 +26,7 @@ const db = mysql.createPool({
   password: process.env.AbqcoSEQpzNliJHsxRvGnGaaVCaQwzcj,
   database: process.env.railway,
  
-  port: process.env.31293,
+ port: 31293,
 
   waitForConnections: true,
   connectionLimit: 10,
