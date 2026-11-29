@@ -19,66 +19,6 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // =====================================
-// TIDB DATABASE CONNECTION
-// =====================================
-
-const requiredEnv = [
-  "TIDB_HOST",
-  "TIDB_USER",
-  "TIDB_PASSWORD",
-  "TIDB_DATABASE"
-];
-
-const missingEnv = requiredEnv.filter(
-  (key) => !process.env[key]
-);
-
-if (missingEnv.length > 0) {
-  console.error(
-    "Missing environment variables:",
-    missingEnv.join(", ")
-  );
-  process.exit(1);
-}
-
-const db = mysql.createPool({
-   host: process.env.TIDB_HOST,
-  user: process.env.TIDB_USER,
-  password: process.env.TIDB_PASSWORD,
-  database: process.env.TIDB_DATABASE,
-  port: Number(process.env.TIDB_PORT || 4000),
-
-  ssl: {
-    minVersion: "TLSv1.2"
-  },
-
-  waitForConnections: true,
-  connectionLimit: 5,
-  queueLimit: 0,
-  connectTimeout: 20000,
-  enableKeepAlive: true,
-  keepAliveInitialDelay: 0
-});
-
-// Check database connection
-
-db.query(
-  "SELECT 1 AS connected, DATABASE() AS database_name",
-  (err, results) => {
-    if (err) {
-      console.error("❌ TiDB connection failed:", err.message);
-      console.error("Error code:", err.code);
-      console.error("Error number:", err.errno);
-      console.error("SQL state:", err.sqlState);
-      return;
-    }
-
-    console.log("✅ TiDB database connected successfully!");
-    console.log("Database:", results[0].database_name);
-  }
-);
-
-// =====================================
 // CLOUDINARY MULTER CONFIGURATION
 // =====================================
 
@@ -90,9 +30,7 @@ const storage = new CloudinaryStorage({
   }
 });
 
-const upload = multer({
-  storage
-});
+const upload = multer({ storage });
 
 // =====================================
 // HOME / HEALTH CHECK
@@ -169,7 +107,7 @@ app.post("/upload", upload.single("file"), (req, res) => {
       if (err) {
         console.error("Upload database error:", err.message);
 
-        // Remove the uploaded Cloudinary file if DB insertion fails
+        // Clean up the uploaded file if database insertion fails
         cloudinary.uploader.destroy(
           publicId,
           { resource_type: "raw" },
@@ -308,26 +246,22 @@ app.post("/contact", (req, res) => {
     VALUES (?, ?, ?)
   `;
 
-  db.query(
-    sql,
-    [name, email, message],
-    (err, result) => {
-      if (err) {
-        console.error("Contact insert error:", err.message);
+  db.query(sql, [name, email, message], (err, result) => {
+    if (err) {
+      console.error("Contact insert error:", err.message);
 
-        return res.status(500).json({
-          success: false,
-          message: "Failed to submit contact message"
-        });
-      }
-
-      res.status(201).json({
-        success: true,
-        message: "Contact message submitted successfully!",
-        id: result.insertId
+      return res.status(500).json({
+        success: false,
+        message: "Failed to submit contact message"
       });
     }
-  );
+
+    res.status(201).json({
+      success: true,
+      message: "Contact message submitted successfully!",
+      id: result.insertId
+    });
+  });
 });
 
 // =====================================
