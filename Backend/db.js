@@ -1,30 +1,34 @@
+
+require("dotenv").config();
+
 const mysql = require("mysql2");
 
-const db = mysql.createConnection({
+const db = mysql.createPool({
+  host: process.env.TIDB_HOST,
+  user: process.env.TIDB_USER,
+  password: process.env.TIDB_PASSWORD,
+  database: process.env.TIDB_DATABASE,
+  port: Number(process.env.TIDB_PORT || 4000),
 
-  host: process.env.autorack.proxy.rlwy.net,
+  ssl: {
+    minVersion: "TLSv1.2"
+  },
 
-  user: process.env.root,
-
-  password: process.env.AbqcoSEQpzNliJHsxRvGnGaaVCaQwzcj,
-
-  database: process.env.railway,
-
-  timezone: "+05:30"
-
+  waitForConnections: true,
+  connectionLimit: 5,
+  queueLimit: 0,
+  connectTimeout: 20000,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0
 });
 
-
-db.connect((err)=>{
-
-  if(err){
-    console.log("Database connection failed",err);
+db.query("SELECT 1 AS connected", (err) => {
+  if (err) {
+    console.error("❌ TiDB connection failed:", err.message);
+    console.error("Error code:", err.code);
+  } else {
+    console.log("✅ TiDB connected successfully!");
   }
-  else{
-    console.log("MySQL Connected Successfully");
-  }
-
 });
-
 
 module.exports = db;

@@ -3,10 +3,10 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const db = require("./db");
 const multer = require("multer");
-const mysql = require("mysql2");
-const cloudinary = require("cloudinary").v2;
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
+const cloudinary = require("./config/cloudinary");
 
 const app = express();
 
@@ -15,17 +15,37 @@ const app = express();
 // =====================================
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true }));
 
 // =====================================
 // TIDB DATABASE CONNECTION
 // =====================================
 
+const requiredEnv = [
+  "TIDB_HOST",
+  "TIDB_USER",
+  "TIDB_PASSWORD",
+  "TIDB_DATABASE"
+];
+
+const missingEnv = requiredEnv.filter(
+  (key) => !process.env[key]
+);
+
+if (missingEnv.length > 0) {
+  console.error(
+    "Missing environment variables:",
+    missingEnv.join(", ")
+  );
+  process.exit(1);
+}
+
 const db = mysql.createPool({
-  host: process.env.gateway01.ap-southeast-1.prod.aws.tidbcloud.com,
-  user: process.env.42Dohrdu3V16CQh.root,
-  password: process.env.xl7OjZ3vmEnkq8qm,
-  database: process.env.TIDB_DATABASE || "eduvault",
+   host: process.env.TIDB_HOST,
+  user: process.env.TIDB_USER,
+  password: process.env.TIDB_PASSWORD,
+  database: process.env.TIDB_DATABASE,
   port: Number(process.env.TIDB_PORT || 4000),
 
   ssl: {
@@ -33,47 +53,56 @@ const db = mysql.createPool({
   },
 
   waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+  connectionLimit: 5,
+  queueLimit: 0,
+  connectTimeout: 20000,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0
 });
 
-// Test database connection
-db.getConnection((err, connection) => {
-  if (err) {
-    console.error("❌ TiDB connection failed:", err.message);
-  } else {
-    console.log("✅ TiDB Connected Successfully");
-    connection.release();
+// Check database connection
+
+db.query(
+  "SELECT 1 AS connected, DATABASE() AS database_name",
+  (err, results) => {
+    if (err) {
+      console.error("❌ TiDB connection failed:", err.message);
+      console.error("Error code:", err.code);
+      console.error("Error number:", err.errno);
+      console.error("SQL state:", err.sqlState);
+      return;
+    }
+
+    console.log("✅ TiDB database connected successfully!");
+    console.log("Database:", results[0].database_name);
   }
-});
+);
 
 // =====================================
-// CLOUDINARY CONFIGURATION
-// =====================================
-
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
-});
-
-// =====================================
-// CLOUDINARY STORAGE
+// CLOUDINARY MULTER CONFIGURATION
 // =====================================
 
 const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
+  cloudinary,
   params: {
     folder: "EduVault",
-    resource_type: "auto",
-    public_id: (req, file) => {
-      return `${Date.now()}-${file.originalname.replace(/\.[^/.]+$/, "")}`;
-    }
+    resource_type: "auto"
   }
 });
 
 const upload = multer({
-  storage: storage
+  storage
+});
+
+// =====================================
+// HOME / HEALTH CHECK
+// =====================================
+
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "EduVault Backend is running!"
+  });
 });
 
 // =====================================
@@ -87,9 +116,9 @@ app.get("/materials", (req, res) => {
     ORDER BY timestamp DESC
   `;
 
-  db.query(sql, (err, result) => {
+  db.query(sql, (err, results) => {
     if (err) {
-      console.error("❌ Fetch materials error:", err.message);
+      console.error("Fetch materials error:", err.message);
 
       return res.status(500).json({
         success: false,
@@ -97,7 +126,10 @@ app.get("/materials", (req, res) => {
       });
     }
 
-    res.json(result);
+    res.status(200).json({
+      success: true,
+      materials: results
+    });
   });
 });
 
@@ -106,29 +138,17 @@ app.get("/materials", (req, res) => {
 // =====================================
 
 app.post("/upload", upload.single("file"), (req, res) => {
-  console.log("📁 Upload request received");
-
-  if (!req.file) {
-    return res.status(400).json({
-      success: false,
-      message: "No file uploaded"
-    });
-  }
-
   const { title, category, description } = req.body;
 
-  if (!title || !category) {
+  if (!title || !category || !req.file) {
     return res.status(400).json({
       success: false,
-      message: "Title and category are required"
+      message: "Title, category and file are required"
     });
   }
 
-  console.log("✅ File uploaded to Cloudinary");
-  console.log("File:", req.file.originalname);
-
   const fileUrl = req.file.path;
-  const public_id = req.file.filename;
+  const publicId = req.file.filename;
 
   const sql = `
     INSERT INTO materials
@@ -136,33 +156,53 @@ app.post("/upload", upload.single("file"), (req, res) => {
     VALUES (?, ?, ?, ?, ?, NOW())
   `;
 
-  const values = [
-    title,
-    category,
-    fileUrl,
-    public_id,
-    description || ""
-  ];
+  db.query(
+    sql,
+    [
+      title,
+      category,
+      fileUrl,
+      publicId,
+      description || null
+    ],
+    (err, result) => {
+      if (err) {
+        console.error("Upload database error:", err.message);
 
-  db.query(sql, values, (err, result) => {
-    if (err) {
-      console.error("❌ Database upload error:", err.message);
+        // Remove the uploaded Cloudinary file if DB insertion fails
+        cloudinary.uploader.destroy(
+          publicId,
+          { resource_type: "raw" },
+          (deleteErr) => {
+            if (deleteErr) {
+              console.error(
+                "Cloudinary cleanup error:",
+                deleteErr.message
+              );
+            }
+          }
+        );
 
-      return res.status(500).json({
-        success: false,
-        message: "Upload failed while saving to database"
+        return res.status(500).json({
+          success: false,
+          message: "Failed to save material"
+        });
+      }
+
+      res.status(201).json({
+        success: true,
+        message: "Material uploaded successfully!",
+        material: {
+          id: result.insertId,
+          title,
+          category,
+          file_url: fileUrl,
+          public_id: publicId,
+          description: description || null
+        }
       });
     }
-
-    console.log("✅ Material saved in database");
-    console.log("Material ID:", result.insertId);
-
-    res.json({
-      success: true,
-      message: "Upload successful",
-      id: result.insertId
-    });
-  });
+  );
 });
 
 // =====================================
@@ -170,38 +210,86 @@ app.post("/upload", upload.single("file"), (req, res) => {
 // =====================================
 
 app.delete("/materials/:id", (req, res) => {
-  const id = req.params.id;
+  const materialId = req.params.id;
 
-  db.query(
-    "DELETE FROM materials WHERE id = ?",
-    [id],
-    (err, result) => {
-      if (err) {
-        console.error("❌ Delete material error:", err.message);
+  const selectSql = `
+    SELECT public_id
+    FROM materials
+    WHERE id = ?
+  `;
 
-        return res.status(500).json({
-          success: false,
-          message: "Delete failed"
-        });
-      }
+  db.query(selectSql, [materialId], (err, results) => {
+    if (err) {
+      console.error("Find material error:", err.message);
 
-      if (result.affectedRows === 0) {
-        return res.status(404).json({
-          success: false,
-          message: "File not found"
-        });
-      }
-
-      res.json({
-        success: true,
-        message: "File deleted successfully"
+      return res.status(500).json({
+        success: false,
+        message: "Failed to find material"
       });
     }
-  );
+
+    if (results.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Material not found"
+      });
+    }
+
+    const publicId = results[0].public_id;
+
+    const deleteFromDB = () => {
+      db.query(
+        "DELETE FROM materials WHERE id = ?",
+        [materialId],
+        (deleteErr) => {
+          if (deleteErr) {
+            console.error(
+              "Delete material error:",
+              deleteErr.message
+            );
+
+            return res.status(500).json({
+              success: false,
+              message: "Failed to delete material"
+            });
+          }
+
+          res.status(200).json({
+            success: true,
+            message: "Material deleted successfully"
+          });
+        }
+      );
+    };
+
+    if (!publicId) {
+      return deleteFromDB();
+    }
+
+    cloudinary.uploader.destroy(
+      publicId,
+      { resource_type: "raw" },
+      (cloudinaryErr) => {
+        if (cloudinaryErr) {
+          console.error(
+            "Cloudinary delete error:",
+            cloudinaryErr.message
+          );
+
+          return res.status(500).json({
+            success: false,
+            message: "Failed to delete material file"
+          });
+        }
+
+        deleteFromDB();
+      }
+    );
+  });
 });
 
 // =====================================
-// SEND CONTACT MESSAGE
+// SUBMIT CONTACT MESSAGE
 // =====================================
 
 app.post("/contact", (req, res) => {
@@ -225,24 +313,25 @@ app.post("/contact", (req, res) => {
     [name, email, message],
     (err, result) => {
       if (err) {
-        console.error("❌ Contact insert error:", err.message);
+        console.error("Contact insert error:", err.message);
 
         return res.status(500).json({
           success: false,
-          message: "Failed to send message"
+          message: "Failed to submit contact message"
         });
       }
 
-      res.json({
+      res.status(201).json({
         success: true,
-        message: "Message Sent Successfully"
+        message: "Contact message submitted successfully!",
+        id: result.insertId
       });
     }
   );
 });
 
 // =====================================
-// GET CONTACT MESSAGES
+// GET ALL CONTACT MESSAGES
 // =====================================
 
 app.get("/contact", (req, res) => {
@@ -252,9 +341,9 @@ app.get("/contact", (req, res) => {
     ORDER BY created_at DESC
   `;
 
-  db.query(sql, (err, result) => {
+  db.query(sql, (err, results) => {
     if (err) {
-      console.error("❌ Contact fetch error:", err.message);
+      console.error("Fetch contacts error:", err.message);
 
       return res.status(500).json({
         success: false,
@@ -262,7 +351,10 @@ app.get("/contact", (req, res) => {
       });
     }
 
-    res.json(result);
+    res.status(200).json({
+      success: true,
+      messages: results
+    });
   });
 });
 
@@ -271,61 +363,32 @@ app.get("/contact", (req, res) => {
 // =====================================
 
 app.delete("/contact/:id", (req, res) => {
-  const id = req.params.id;
+  const sql = `
+    DELETE FROM contact_messages
+    WHERE id = ?
+  `;
 
-  db.query(
-    "DELETE FROM contact_messages WHERE id = ?",
-    [id],
-    (err, result) => {
-      if (err) {
-        console.error("❌ Contact delete error:", err.message);
+  db.query(sql, [req.params.id], (err, result) => {
+    if (err) {
+      console.error("Delete contact error:", err.message);
 
-        return res.status(500).json({
-          success: false,
-          message: "Delete failed"
-        });
-      }
-
-      if (result.affectedRows === 0) {
-        return res.status(404).json({
-          success: false,
-          message: "Message not found"
-        });
-      }
-
-      res.json({
-        success: true,
-        message: "Message Deleted Successfully"
+      return res.status(500).json({
+        success: false,
+        message: "Failed to delete contact message"
       });
     }
-  );
-});
 
-// =====================================
-// DEFAULT ROUTE
-// =====================================
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Contact message not found"
+      });
+    }
 
-app.get("/", (req, res) => {
-  res.send("EduVault Backend API is Running 🚀");
-});
-
-// =====================================
-// ERROR HANDLING
-// =====================================
-
-app.use((err, req, res, next) => {
-  console.error("❌ Server error:", err.message);
-
-  if (err instanceof multer.MulterError) {
-    return res.status(400).json({
-      success: false,
-      message: err.message
+    res.status(200).json({
+      success: true,
+      message: "Contact message deleted successfully"
     });
-  }
-
-  res.status(500).json({
-    success: false,
-    message: "Internal Server Error"
   });
 });
 
