@@ -99,7 +99,11 @@ function StudentFiles() {
       return;
     }
 
-    window.open(file.file_url, "_blank", "noopener,noreferrer");
+    window.open(
+      file.file_url,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   // DOWNLOAD
@@ -110,28 +114,35 @@ function StudentFiles() {
     }
 
     try {
-      const fileName = file.title || "download";
+      const url = new URL(file.file_url);
 
-      // Request Cloudinary attachment delivery
-      const downloadUrl = file.file_url.replace(
+      if (!url.hostname.endsWith("cloudinary.com")) {
+        alert("Invalid file URL");
+        return;
+      }
+
+      // Add Cloudinary attachment flag
+      url.pathname = url.pathname.replace(
         "/upload/",
-        `/upload/fl_attachment:${encodeURIComponent(fileName)}/`
+        "/upload/fl_attachment/"
       );
 
       const link = document.createElement("a");
 
-      link.href = downloadUrl;
+      link.href = url.toString();
       link.target = "_blank";
       link.rel = "noopener noreferrer";
 
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      link.remove();
 
       // Update download count
       const count =
         Number(
-          localStorage.getItem(`downloadCount_${studentRollNo}`)
+          localStorage.getItem(
+            `downloadCount_${studentRollNo}`
+          )
         ) || 0;
 
       localStorage.setItem(
@@ -140,7 +151,7 @@ function StudentFiles() {
       );
     } catch (error) {
       console.error("Download error:", error);
-      alert("Unable to download this file. Please try again.");
+      alert("Unable to download file. Please try again.");
     }
   };
 
@@ -196,7 +207,9 @@ function StudentFiles() {
                     {file.title}
 
                     {isNew && (
-                      <span className="new-badge">NEW</span>
+                      <span className="new-badge">
+                        NEW
+                      </span>
                     )}
                   </td>
 
@@ -268,7 +281,8 @@ function StudentFiles() {
         </div>
 
         <p className="footer-text">
-          © {new Date(currentTime).getFullYear()} EduVault. All Rights Reserved.
+          © {new Date(currentTime).getFullYear()} EduVault.
+          All Rights Reserved.
         </p>
       </footer>
     </div>
