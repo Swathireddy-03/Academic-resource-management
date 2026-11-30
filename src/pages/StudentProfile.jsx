@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import "./StudentProfile.css";
 import studentImg from "../assets/student.jpeg";
 import developersLogo from "../assets/developers-logo.jpeg";
@@ -11,40 +11,65 @@ function StudentProfile() {
     localStorage.getItem("profileTheme") === "dark"
   );
 
-  // Logged-in student
   const studentRollNo =
-    localStorage.getItem("studentRollNo") || "student";
+    localStorage.getItem("studentRollNo") || "";
 
-  // Load saved profile
-  const savedProfile = JSON.parse(
-    localStorage.getItem(`profile_${studentRollNo}`)
-  );
+  const [student, setStudent] = useState(() => {
+    const savedProfile = localStorage.getItem("studentProfile");
 
-  const [student, setStudent] = useState(
-    savedProfile || {
-      name: "Swathi Reddy",
-      email: "student@gmail.com",
-      rollNo: studentRollNo,
-      branch: "Computer Science",
-      year: "3rd Year",
+    const profileByRollNo = studentRollNo
+      ? localStorage.getItem(`profile_${studentRollNo}`)
+      : null;
 
-      downloads:
-        Number(
-          localStorage.getItem(
-            `downloadCount_${studentRollNo}`
-          )
-        ) || 0,
+    try {
+      const parsedProfile = profileByRollNo
+        ? JSON.parse(profileByRollNo)
+        : savedProfile
+          ? JSON.parse(savedProfile)
+          : null;
 
-      favourites:
-        Number(
-          localStorage.getItem(
-            `favoriteCount_${studentRollNo}`
-          )
-        ) || 0,
+      return {
+        name:
+          parsedProfile?.name ||
+          localStorage.getItem("studentName") ||
+          "Student",
+        email:
+          parsedProfile?.email ||
+          localStorage.getItem("studentEmail") ||
+          "",
+        rollNo:
+          parsedProfile?.rollNo ||
+          studentRollNo,
+        branch: parsedProfile?.branch || "",
+        year: parsedProfile?.year || "",
+        downloads:
+          Number(
+            localStorage.getItem(
+              `downloadCount_${studentRollNo}`
+            )
+          ) || 0,
+        favourites:
+          Number(
+            localStorage.getItem(
+              `favoriteCount_${studentRollNo}`
+            )
+          ) || 0,
+      };
+    } catch (error) {
+      console.error("Profile loading error:", error);
+
+      return {
+        name: localStorage.getItem("studentName") || "Student",
+        email: localStorage.getItem("studentEmail") || "",
+        rollNo: studentRollNo,
+        branch: "",
+        year: "",
+        downloads: 0,
+        favourites: 0,
+      };
     }
-  );
+  });
 
-  // Save theme preference
   useEffect(() => {
     localStorage.setItem(
       "profileTheme",
@@ -52,35 +77,23 @@ function StudentProfile() {
     );
   }, [darkMode]);
 
-  // Refresh download and favourite counts
   useEffect(() => {
     const updateStats = () => {
-      setStudent((currentStudent) => {
-        const profile =
-          JSON.parse(
+      setStudent((currentStudent) => ({
+        ...currentStudent,
+        downloads:
+          Number(
             localStorage.getItem(
-              `profile_${studentRollNo}`
+              `downloadCount_${studentRollNo}`
             )
-          ) || currentStudent;
-
-        return {
-          ...profile,
-
-          downloads:
-            Number(
-              localStorage.getItem(
-                `downloadCount_${studentRollNo}`
-              )
-            ) || 0,
-
-          favourites:
-            Number(
-              localStorage.getItem(
-                `favoriteCount_${studentRollNo}`
-              )
-            ) || 0,
-        };
-      });
+          ) || 0,
+        favourites:
+          Number(
+            localStorage.getItem(
+              `favoriteCount_${studentRollNo}`
+            )
+          ) || 0,
+      }));
     };
 
     window.addEventListener("focus", updateStats);
@@ -90,27 +103,45 @@ function StudentProfile() {
     };
   }, [studentRollNo]);
 
-  // Save profile
+  const updateStudentField = (field, value) => {
+    setStudent((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  };
+
   const saveProfile = () => {
+    const updatedProfile = {
+      ...student,
+      rollNo: studentRollNo,
+    };
+
+    setStudent(updatedProfile);
+
     localStorage.setItem(
       `profile_${studentRollNo}`,
-      JSON.stringify(student)
+      JSON.stringify(updatedProfile)
     );
 
+    localStorage.setItem(
+      "studentProfile",
+      JSON.stringify(updatedProfile)
+    );
+
+    localStorage.setItem("studentName", updatedProfile.name);
+    localStorage.setItem("studentEmail", updatedProfile.email);
+
     setEditMode(false);
+    alert("Profile updated successfully!");
   };
 
   return (
-    <div
-      className={`student-profile-page ${
-        darkMode ? "dark" : ""
-      }`}
-    >
+    <div className={`student-profile-page ${darkMode ? "dark" : ""}`}>
       <h1>Student Profile</h1>
 
       <button
         className="theme-btn"
-        onClick={() => setDarkMode(!darkMode)}
+        onClick={() => setDarkMode((previous) => !previous)}
       >
         {darkMode ? "☀ Light Mode" : "🌙 Dark Mode"}
       </button>
@@ -122,7 +153,6 @@ function StudentProfile() {
 
         <div className="profile-details">
           <h2>{student.name}</h2>
-
           <h3>Computer Science Student</h3>
 
           {editMode ? (
@@ -132,33 +162,26 @@ function StudentProfile() {
                 <input
                   value={student.name}
                   onChange={(e) =>
-                    setStudent({
-                      ...student,
-                      name: e.target.value,
-                    })
+                    updateStudentField("name", e.target.value)
                   }
+                  required
                 />
               </div>
 
               <div className="profile-item">
                 <label>Email</label>
                 <input
+                  type="email"
                   value={student.email}
                   onChange={(e) =>
-                    setStudent({
-                      ...student,
-                      email: e.target.value,
-                    })
+                    updateStudentField("email", e.target.value)
                   }
                 />
               </div>
 
               <div className="profile-item">
                 <label>Roll Number</label>
-                <input
-                  value={student.rollNo}
-                  readOnly
-                />
+                <input value={student.rollNo} readOnly />
               </div>
 
               <div className="profile-item">
@@ -166,10 +189,7 @@ function StudentProfile() {
                 <input
                   value={student.branch}
                   onChange={(e) =>
-                    setStudent({
-                      ...student,
-                      branch: e.target.value,
-                    })
+                    updateStudentField("branch", e.target.value)
                   }
                 />
               </div>
@@ -179,10 +199,7 @@ function StudentProfile() {
                 <input
                   value={student.year}
                   onChange={(e) =>
-                    setStudent({
-                      ...student,
-                      year: e.target.value,
-                    })
+                    updateStudentField("year", e.target.value)
                   }
                 />
               </div>
@@ -191,27 +208,26 @@ function StudentProfile() {
             <>
               <div className="profile-item">
                 <label>📧 Email</label>
-                <p>{student.email}</p>
+                <p>{student.email || "Not provided"}</p>
               </div>
 
               <div className="profile-item">
                 <label>🎓 Roll Number</label>
-                <p>{student.rollNo}</p>
+                <p>{student.rollNo || "Not provided"}</p>
               </div>
 
               <div className="profile-item">
                 <label>🏛 Branch</label>
-                <p>{student.branch}</p>
+                <p>{student.branch || "Not provided"}</p>
               </div>
 
               <div className="profile-item">
                 <label>📚 Year</label>
-                <p>{student.year}</p>
+                <p>{student.year || "Not provided"}</p>
               </div>
             </>
           )}
 
-          {/* Stats */}
           <div className="stats">
             <div className="stat-card">
               <h2>⬇️ {student.downloads}</h2>
@@ -226,20 +242,15 @@ function StudentProfile() {
 
           <button
             className="change-btn"
-            onClick={() => {
-              if (editMode) {
-                saveProfile();
-              } else {
-                setEditMode(true);
-              }
-            }}
+            onClick={() =>
+              editMode ? saveProfile() : setEditMode(true)
+            }
           >
             {editMode ? "💾 Save Profile" : "✏ Edit Profile"}
           </button>
         </div>
       </div>
 
-      {/* Footer */}
       <footer className="footer">
         <div className="developers-logo-container">
           <img

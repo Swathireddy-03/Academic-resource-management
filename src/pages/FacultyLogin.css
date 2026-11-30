@@ -1,165 +1,258 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:'Poppins',sans-serif;
-}
+/* =================================
+   FACULTY LOGIN BACKGROUND
+================================= */
 
-.login-container{
-  min-height:100vh;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:20px;
-  position:relative;
+.faculty-login-container {
+  min-height: 100vh;
+  width: 100%;
 
-  background:linear-gradient(
-    -45deg,
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 30px 20px;
+  box-sizing: border-box;
+
+  background: linear-gradient(
+    135deg,
     #667eea,
     #764ba2,
-    #ff6b6b,
-    #feca57
+    #f093fb,
+    #667eea
   );
 
-  background-size:400% 400%;
-  animation:gradientBG 10s ease infinite;
+  background-size: 300% 300%;
+  animation: facultyBackground 12s ease infinite;
 }
 
-/* =========================
-   Back Button
-========================= */
-
-.back-btn{
-  position:absolute;
-  top:30px;
-  left:30px;
-
-  display:flex;
-  align-items:center;
-  gap:8px;
-
-  padding:12px 22px;
-
-  border:none;
-  border-radius:50px;
-
-  background:rgba(255,255,255,0.2);
-  backdrop-filter:blur(12px);
-
-  color:white;
-  font-size:16px;
-  font-weight:600;
-
-  cursor:pointer;
-
-  box-shadow:0 8px 20px rgba(0,0,0,0.15);
-
-  transition:all .3s ease;
-}
-
-.back-btn:hover{
-  background:white;
-  color:#764ba2;
-  transform:translateX(-5px);
-}
-
-.login-card{
-  width:450px;
-  padding:40px;
-  text-align:center;
-
-  background:rgba(255,255,255,0.18);
-  backdrop-filter:blur(15px);
-
-  border-radius:25px;
-  border:1px solid rgba(255,255,255,0.25);
-
-  box-shadow:0 8px 25px rgba(0,0,0,0.2);
-}
-
-.login-card h1{
-  color:white;
-  margin-bottom:10px;
-  font-size:2rem;
-}
-
-.login-card p{
-  color:white;
-  margin-bottom:25px;
-}
-
-.login-card input{
-  width:100%;
-  padding:14px;
-  margin-bottom:18px;
-
-  border:none;
-  outline:none;
-
-  border-radius:12px;
-
-  background:rgba(255,255,255,0.9);
-}
-
-.login-btn{
-  width:100%;
-  padding:14px;
-
-  border:none;
-  border-radius:12px;
-
-  background:white;
-  color:#764ba2;
-
-  font-size:16px;
-  font-weight:700;
-
-  cursor:pointer;
-  transition:.3s;
-}
-
-.login-btn:hover{
-  transform:translateY(-3px);
-}
-
-@keyframes gradientBG{
-  0%{
-    background-position:0% 50%;
+@keyframes facultyBackground {
+  0% {
+    background-position: 0% 50%;
   }
-  50%{
-    background-position:100% 50%;
+
+  50% {
+    background-position: 100% 50%;
   }
-  100%{
-    background-position:0% 50%;
+
+  100% {
+    background-position: 0% 50%;
   }
 }
 
-.demo-password{
-  margin-top:15px;
-  text-align:center;
-  font-size:14px;
-  color:#555;
-  font-weight:600;
+/* =================================
+   FACULTY LOGIN CARD
+================================= */
+
+.faculty-login-card {
+  width: 100%;
+  max-width: 450px;
+
+  padding: 38px 35px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+
+  background: rgba(255, 255, 255, 0.17);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 24px;
+
+  box-shadow: 0 18px 50px rgba(35, 20, 90, 0.25);
+
+  text-align: center;
+  transition: 0.3s ease;
 }
 
-/* =========================
-   Responsive
-========================= */
+.faculty-login-card:hover {
+  box-shadow: 0 22px 55px rgba(35, 20, 90, 0.32);
+}
 
-@media(max-width:500px){
+/* =================================
+   BACK BUTTON
+================================= */
 
-  .login-card{
-    width:100%;
-    padding:30px 20px;
+.faculty-back-btn {
+  align-self: center;
+
+  padding: 10px 25px;
+  margin-bottom: 5px;
+
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50px;
+
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.faculty-back-btn:hover {
+  background: #ffffff;
+  color: #764ba2;
+  transform: translateY(-3px);
+}
+
+/* =================================
+   HEADING
+================================= */
+
+.faculty-login-card h1 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 800;
+
+  letter-spacing: 0.5px;
+}
+
+.faculty-subtitle {
+  margin: -7px 0 12px;
+
+  color: #f5edff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* =================================
+   INPUT FIELDS
+================================= */
+
+.faculty-login-card input {
+  width: 100%;
+  height: 50px;
+
+  padding: 0 16px;
+  box-sizing: border-box;
+
+  border: 2px solid transparent;
+  border-radius: 12px;
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.92);
+  color: #31204f;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  transition: all 0.3s ease;
+}
+
+.faculty-login-card input::placeholder {
+  color: #77718b;
+}
+
+.faculty-login-card input:focus {
+  border-color: #ffd166;
+  background: #ffffff;
+
+  box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.2);
+}
+
+/* =================================
+   LOGIN BUTTON
+================================= */
+
+.faculty-login-btn {
+  width: 100%;
+  height: 50px;
+
+  margin-top: 5px;
+
+  border: none;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    135deg,
+    #ffcf56,
+    #ff9f43
+  );
+
+  color: #4b286d;
+
+  font-size: 16px;
+  font-weight: 800;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  box-shadow: 0 7px 18px rgba(90, 45, 120, 0.2);
+}
+
+.faculty-login-btn:hover {
+  transform: translateY(-3px);
+
+  background: linear-gradient(
+    135deg,
+    #ffe18a,
+    #ffb15c
+  );
+
+  box-shadow: 0 10px 22px rgba(90, 45, 120, 0.3);
+}
+
+/* =================================
+   DEMO PASSWORD
+================================= */
+
+.faculty-demo-password {
+  margin: 5px 0 0;
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* =================================
+   MOBILE RESPONSIVE
+================================= */
+
+@media (max-width: 600px) {
+  .faculty-login-container {
+    padding: 20px 15px;
   }
 
-  .back-btn{
-    top:20px;
-    left:20px;
-    padding:10px 18px;
-    font-size:15px;
+  .faculty-login-card {
+    max-width: 100%;
+    padding: 30px 22px;
+    border-radius: 20px;
   }
 
+  .faculty-login-card h1 {
+    font-size: 25px;
+  }
+
+  .faculty-subtitle {
+    font-size: 13px;
+  }
+
+  .faculty-login-card input {
+    height: 48px;
+    font-size: 13px;
+  }
+
+  .faculty-back-btn {
+    padding: 9px 22px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .faculty-login-card {
+    padding: 25px 17px;
+  }
+
+  .faculty-login-card h1 {
+    font-size: 22px;
+  }
 }

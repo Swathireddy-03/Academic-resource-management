@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./FacultyLogin.css";
@@ -14,7 +15,7 @@ function FacultyLogin() {
     if (username.trim() !== "" && password === "123456") {
       localStorage.setItem("isLoggedIn", "true");
       localStorage.setItem("role", "faculty");
-      localStorage.setItem("facultyName", username);
+      localStorage.setItem("facultyName", username.trim());
 
       navigate("/dashboard");
     } else {
@@ -23,25 +24,29 @@ function FacultyLogin() {
   };
 
   return (
-    <div className="login-container">
-      {/* Back Button */}
-      <button
-        className="back-btn"
-        onClick={() => navigate("/")}
-      >
-        ← Back
-      </button>
+    <div className="faculty-login-container">
+      <form className="faculty-login-card" onSubmit={handleLogin}>
 
-      <form className="login-card" onSubmit={handleLogin}>
+        <button
+          type="button"
+          className="faculty-back-btn"
+          onClick={() => navigate("/")}
+        >
+          ← Back
+        </button>
+
         <h1>Faculty Login</h1>
 
-        <p>Login to continue</p>
+        <p className="faculty-subtitle">
+          Login to continue
+        </p>
 
         <input
           type="text"
           placeholder="Enter Faculty Name"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
+          autoComplete="username"
           required
         />
 
@@ -50,16 +55,18 @@ function FacultyLogin() {
           placeholder="Enter Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
           required
         />
 
-        <button type="submit" className="login-btn">
+        <button type="submit" className="faculty-login-btn">
           Login
         </button>
 
-        <p className="demo-password">
+        <p className="faculty-demo-password">
           Demo Password: 123456
         </p>
+
       </form>
     </div>
   );

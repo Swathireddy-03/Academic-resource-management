@@ -4,6 +4,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
+const bcrypt = require("bcryptjs");
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
 
 const db = require("./db");
@@ -16,7 +17,6 @@ const app = express();
 // =====================================
 
 app.use(cors());
-
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -35,12 +35,10 @@ const storage = new CloudinaryStorage({
 const upload = multer({
   storage,
   limits: {
-    fileSize: 25 * 1024 * 1024, // 25 MB
+    fileSize: 25 * 1024 * 1024,
   },
 });
 
-// Cloudinary stores PDFs and documents using different
-// resource types. Detect the type from the uploaded URL.
 const getResourceType = (fileUrl) => {
   if (fileUrl && fileUrl.includes("/raw/upload/")) {
     return "raw";
@@ -62,6 +60,176 @@ app.get("/", (req, res) => {
     success: true,
     message: "EduVault backend is running!",
   });
+});
+
+// =====================================
+// STUDENT REGISTRATION
+// =====================================
+
+app.post("/student/register", async (req, res) => {
+  try {
+    const { name, rollNo, email, password } = req.body;
+
+    if (
+      !name?.trim() ||
+      !rollNo?.trim() ||
+      !email?.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please fill all fields",
+      });
+    }
+
+    const studentName = name.trim();
+    const studentRollNo = rollNo.trim().toUpperCase();
+    const studentEmail = email.trim().toLowerCase();
+
+    if (studentName.length < 2 || studentName.length > 150) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must contain 2 to 150 characters",
+      });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must contain at least 8 characters",
+      });
+    }
+
+    if (Buffer.byteLength(password, "utf8") > 72) {
+      return res.status(400).json({
+        success: false,
+        message: "Password is too long",
+      });
+    }
+
+    const [existing] = await db.promise().execute(
+      `SELECT id FROM students
+       WHERE roll_no = ? OR email = ?`,
+      [studentRollNo, studentEmail]
+    );
+
+    if (existing.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: "Roll number or email is already registered",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    const [result] = await db.promise().execute(
+      `INSERT INTO students
+       (name, roll_no, email, password)
+       VALUES (?, ?, ?, ?)`,
+      [
+        studentName,
+        studentRollNo,
+        studentEmail,
+        hashedPassword,
+      ]
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Registration successful! Please log in.",
+      student: {
+        id: result.insertId,
+        name: studentName,
+        rollNo: studentRollNo,
+        email: studentEmail,
+      },
+    });
+  } catch (error) {
+    console.error("Student registration error:", error.message);
+
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({
+        success: false,
+        message: "Roll number or email is already registered",
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Registration failed. Please try again.",
+    });
+  }
+});
+
+// =====================================
+// STUDENT LOGIN
+// =====================================
+
+app.post("/student/login", async (req, res) => {
+  try {
+    const { rollNo, password } = req.body;
+
+    if (!rollNo?.trim() || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Roll number and password are required",
+      });
+    }
+
+    const studentRollNo = rollNo.trim().toUpperCase();
+
+    const [results] = await db.promise().execute(
+      `SELECT id, name, roll_no, email, password
+       FROM students
+       WHERE roll_no = ?`,
+      [studentRollNo]
+    );
+
+    if (results.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid Roll Number or Password",
+      });
+    }
+
+    const student = results[0];
+
+    const passwordMatch = await bcrypt.compare(
+      password,
+      student.password
+    );
+
+    if (!passwordMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid Roll Number or Password",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Login successful!",
+      student: {
+        id: student.id,
+        name: student.name,
+        rollNo: student.roll_no,
+        email: student.email,
+      },
+    });
+  } catch (error) {
+console.error("Student login error details:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Login failed. Please try again.",
+    });
+  }
 });
 
 // =====================================
@@ -153,8 +321,6 @@ app.post("/upload", (req, res) => {
         if (err) {
           console.error("Upload database error:", err.message);
 
-          // Remove the uploaded Cloudinary file if the
-          // database insert fails.
           const resourceType = getResourceType(fileUrl);
 
           cloudinary.uploader
@@ -243,7 +409,6 @@ app.delete("/materials/:id", (req, res) => {
       });
     };
 
-    // If there is no Cloudinary public ID, delete only the DB row.
     if (!material.public_id) {
       return deleteFromDatabase();
     }
