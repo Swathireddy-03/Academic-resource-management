@@ -1,110 +1,170 @@
+
+/* Main Category Page */
 .category-page {
   min-height: 100vh;
   padding: 40px;
-
   background: linear-gradient(
-    135deg,
-    #0f172a,
-    #1e293b
+    120deg,
+    #30206b,
+    #51318a,
+    #693c9e,
+    #414b91
   );
-
-  color: white;
+  color: #ffffff;
 }
 
+/* Heading */
 .category-heading {
   text-align: center;
   margin-bottom: 30px;
   font-size: 2.5rem;
-  color: #ffd700; /* Gold */
-  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  color: #f0c8ff;
+  text-shadow: 0 3px 15px rgba(20, 10, 60, 0.4);
 }
 
+/* Back Button */
 .back-btn {
-  padding: 10px 20px;
-
-  border: none;
-  border-radius: 10px;
-
-  background: #667eea;
-  color: white;
-
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  margin-bottom: 25px;
+  border: 2px solid #f5c6ff;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff8a5c, #ff5e9c);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
-  margin-bottom: 20px;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 18px rgba(255, 94, 156, 0.35);
+  position: relative;
+  z-index: 2;
 }
 
+.back-btn:hover {
+  background: linear-gradient(135deg, #ff6b6b, #ec4899);
+  transform: translateX(-5px);
+  box-shadow: 0 8px 22px rgba(255, 94, 156, 0.5);
+}
+
+/* File Count */
+.file-count {
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 25px;
+  color: #ffe0fa;
+}
+
+/* Files Grid */
 .files-container {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(250px, 1fr)
-  );
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 22px;
 }
 
+/* File Cards */
 .file-card {
-  background: rgba(255,255,255,0.1);
-
-  padding: 20px;
-
-  border-radius: 15px;
-
-  backdrop-filter: blur(10px);
-
-  transition: 0.3s;
+  background: linear-gradient(
+    145deg,
+    rgba(125, 91, 190, 0.85),
+    rgba(75, 65, 145, 0.9)
+  );
+  padding: 22px;
+  border-radius: 17px;
+  border: 1px solid rgba(225, 190, 255, 0.35);
+  box-shadow: 0 8px 22px rgba(20, 10, 60, 0.25);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(12px);
 }
 
 .file-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-6px);
+  border-color: #e9b8ff;
+  box-shadow: 0 12px 28px rgba(20, 10, 60, 0.35);
 }
 
+.file-card h3 {
+  color: #fff0ff;
+  overflow-wrap: anywhere;
+}
+
+.file-card p {
+  color: #eee0ff;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* No Files */
 .no-files {
   text-align: center;
   font-size: 18px;
+  color: #ffe0fa;
+  padding: 40px 10px;
 }
 
+/* New Badge */
 .new-badge {
   display: inline-block;
-
-  margin-top: 10px;
-
-  background: #10b981;
-
-  padding: 5px 10px;
-
-  border-radius: 10px;
-
+  margin-left: 10px;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #ffffff;
   font-size: 12px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 20px;
 }
+
+/* Delete Button */
 .delete-btn {
   margin-top: 12px;
   padding: 10px 16px;
   border: none;
-  border-radius: 8px;
-  background: #ef4444;
-  color: white;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #ff5252, #e11d48);
+  color: #ffffff;
   font-weight: bold;
   cursor: pointer;
+  transition: 0.3s ease;
 }
 
 .delete-btn:hover {
-  background: #dc2626;
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  transform: translateY(-2px);
 }
-.new-badge{
 
-  background:#22c55e;
+/* View Button */
+.view-btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #06b6d4, #2563eb);
+  color: #ffffff;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
 
-  color:white;
+.view-btn:hover {
+  background: linear-gradient(135deg, #0891b2, #1d4ed8);
+  transform: translateY(-2px);
+}
 
-  font-size:12px;
+/* Responsive Design */
+@media (max-width: 600px) {
+  .category-page {
+    padding: 20px;
+  }
 
-  font-weight:bold;
+  .category-heading {
+    font-size: 1.8rem;
+  }
 
-  padding:5px 10px;
-
-  border-radius:20px;
-
-  margin-left:10px;
-
-  display:inline-block;
-
+  .files-container {
+    grid-template-columns: 1fr;
+  }
 }

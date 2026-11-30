@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 import "./About.css";
 import developersLogo from "../assets/developers-logo.jpeg";
 import SwathiImg from "../assets/Swathi.jpeg";
@@ -6,12 +7,7 @@ import SanaImg from "../assets/Sanaa.jpeg";
 import PoojaImg from "../assets/Pooja.jpeg";
 
 const About = () => {
-  const [show, setShow] = useState(false);
   const [flippedCard, setFlippedCard] = useState(null);
-
-  useEffect(() => {
-    setShow(true);
-  }, []);
 
   const team = [
     {
@@ -44,7 +40,7 @@ const About = () => {
   ];
 
   return (
-    <div className={`about-container ${show ? "show" : ""}`}>
+    <div className="about-container show">
       <div className="about-bg"></div>
       <div className="about-overlay"></div>
 
@@ -71,6 +67,7 @@ const About = () => {
                     alt={member.name}
                     className="team-image"
                   />
+
                   <h2>{member.name}</h2>
                   <p>Click to View Details</p>
                 </div>
@@ -78,31 +75,48 @@ const About = () => {
                 {/* Back Side */}
                 <div className="flip-card-back">
                   <h2>{member.name}</h2>
-                  <p><strong>College:</strong> {member.college}</p>
-                  <p><strong>Branch:</strong> {member.branch}</p>
-                  <p><strong>Year:</strong> {member.year}</p>
-                  <p><strong>Skills:</strong> {member.skills}</p>
-                  <p><strong>Goal:</strong> {member.goal}</p>
+
+                  <p>
+                    <strong>College:</strong> {member.college}
+                  </p>
+
+                  <p>
+                    <strong>Branch:</strong> {member.branch}
+                  </p>
+
+                  <p>
+                    <strong>Year:</strong> {member.year}
+                  </p>
+
+                  <p>
+                    <strong>Skills:</strong> {member.skills}
+                  </p>
+
+                  <p>
+                    <strong>Goal:</strong> {member.goal}
+                  </p>
                 </div>
 
               </div>
             </div>
           ))}
         </div>
-<footer className="footer">
-  <div className="developers-logo-container">
-    <img
-      src={developersLogo}
-      alt="Developers Logo"
-      className="developers-logo"
-    />
-  </div>
 
-  <p className="footer-text">
-    © {new Date().getFullYear()} EduVault. All Rights Reserved.
-  </p>
-</footer>
-        
+        {/* Footer */}
+        <footer className="footer">
+          <div className="developers-logo-container">
+            <img
+              src={developersLogo}
+              alt="Developers Logo"
+              className="developers-logo"
+            />
+          </div>
+
+          <p className="footer-text">
+            © {new Date().getFullYear()} EduVault. All Rights Reserved.
+          </p>
+        </footer>
+
       </div>
     </div>
   );

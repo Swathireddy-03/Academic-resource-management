@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Contact.css";
@@ -12,13 +13,17 @@ const Contact = () => {
     message: "",
   });
 
+  const [submitting, setSubmitting] = useState(false);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (submitting) return;
+
     if (
-      form.name.trim() === "" ||
-      form.email.trim() === "" ||
-      form.message.trim() === ""
+      !form.name.trim() ||
+      !form.email.trim() ||
+      !form.message.trim()
     ) {
       alert("⚠️ Please fill in all fields.");
       return;
@@ -32,6 +37,8 @@ const Contact = () => {
     }
 
     try {
+      setSubmitting(true);
+
       const res = await fetch(`${API_URL}/contact`, {
         method: "POST",
         headers: {
@@ -42,7 +49,7 @@ const Contact = () => {
 
       const data = await res.json();
 
-      if (data.success) {
+      if (res.ok && data.success) {
         alert("✅ Message Sent Successfully");
 
         setForm({
@@ -54,8 +61,10 @@ const Contact = () => {
         alert(data.message || "❌ Failed to send message.");
       }
     } catch (err) {
-      console.log(err);
-      alert("❌ Server Error");
+      console.error("Contact submission error:", err);
+      alert("❌ Server Error. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -70,10 +79,7 @@ const Contact = () => {
             placeholder="Your Name"
             value={form.name}
             onChange={(e) =>
-              setForm({
-                ...form,
-                name: e.target.value,
-              })
+              setForm({ ...form, name: e.target.value })
             }
             required
           />
@@ -83,10 +89,7 @@ const Contact = () => {
             placeholder="Your Email"
             value={form.email}
             onChange={(e) =>
-              setForm({
-                ...form,
-                email: e.target.value,
-              })
+              setForm({ ...form, email: e.target.value })
             }
             required
           />
@@ -96,27 +99,31 @@ const Contact = () => {
             placeholder="Your Message"
             value={form.message}
             onChange={(e) =>
-              setForm({
-                ...form,
-                message: e.target.value,
-              })
+              setForm({ ...form, message: e.target.value })
             }
             required
           />
 
-          <button type="submit" className="btn">
-            Send Message ✉️
+          <button
+            type="submit"
+            className="btn"
+            disabled={submitting}
+          >
+            {submitting ? "Sending..." : "Send Message ✉️"}
           </button>
         </form>
 
-        <Link to="/Messages">
-          <button
-            type="button"
-            className="btn"
-            style={{ marginTop: "15px" }}
-          >
-            📨 View Messages
-          </button>
+        <Link
+          to="/Messages"
+          className="btn"
+          style={{
+            display: "block",
+            textAlign: "center",
+            textDecoration: "none",
+            marginTop: "15px",
+          }}
+        >
+          📨 View Messages
         </Link>
 
         <footer className="footer">

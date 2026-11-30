@@ -1,3 +1,4 @@
+
 /* =========================
    MATERIALS PAGE
 ========================= */
@@ -6,18 +7,16 @@
   min-height: 100vh;
   width: 100%;
   padding: 30px;
-
   background:
     linear-gradient(
-      rgba(10,20,40,0.75),
-      rgba(10,20,40,0.75)
+      rgba(10, 20, 40, 0.75),
+      rgba(10, 20, 40, 0.75)
     ),
     url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=1920");
 
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
-
   box-sizing: border-box;
 }
 
@@ -61,24 +60,17 @@
 ========================= */
 
 .category-card {
-  background: rgba(255,255,255,0.15);
-
+  background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(12px);
-
   border-radius: 25px;
-
   padding: 25px;
-
   color: white;
-
-  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
   transition: 0.3s ease;
-
   min-height: 320px;
-
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
 }
 
 .category-card:hover {
@@ -99,10 +91,26 @@
    FILE INPUT
 ========================= */
 
+.material-file-input {
+  display: none;
+}
+
 .category-card input[type="file"] {
   width: 100%;
   margin-bottom: 15px;
   color: white;
+}
+
+/* =========================
+   SELECTED FILE
+========================= */
+
+.selected-file {
+  margin-top: 12px;
+  color: white;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 /* =========================
@@ -113,21 +121,14 @@
 .view-btn,
 .submit-card-btn {
   width: 100%;
-
   padding: 12px;
-
-  margin-top: 10px;
-
+  margin-top: 0;
   border: none;
-
   border-radius: 25px;
-
   color: white;
-
   font-weight: bold;
-
+  font-size: 14px;
   cursor: pointer;
-
   transition: 0.3s ease;
 }
 
@@ -154,6 +155,102 @@
   transform: scale(1.03);
 }
 
+.upload-btn:disabled,
+.submit-card-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================
+   BUTTON GROUP - VERTICAL
+========================= */
+
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.btn-group button {
+  width: 100%;
+  min-height: 42px;
+}
+
+/* =========================
+   UPLOAD PROGRESS
+========================= */
+
+.upload-progress-container {
+  margin-top: 18px;
+  width: 100%;
+}
+
+.upload-progress-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: white;
+  font-weight: 600;
+}
+
+.upload-progress-track {
+  width: 100%;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.upload-progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #6366f1,
+    #22c55e
+  );
+  border-radius: 20px;
+  transition: width 0.25s ease;
+}
+
+.upload-wait-message {
+  font-size: 12px;
+  color: white;
+  margin-top: 8px;
+}
+
+/* =========================
+   UPLOAD STATUS MESSAGES
+========================= */
+
+.upload-message {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.upload-message.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.upload-message.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.upload-message.info {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
 /* =========================
    FILE LIST
 ========================= */
@@ -163,6 +260,7 @@
   max-height: 300px;
   overflow-y: auto;
 }
+
 .file-count {
   color: #ffd700;
   font-size: 22px;
@@ -176,14 +274,10 @@
 ========================= */
 
 .file-item {
-  background: rgba(255,255,255,0.18);
-
+  background: rgba(255, 255, 255, 0.18);
   padding: 15px;
-
   border-radius: 15px;
-
   margin-bottom: 12px;
-
   color: white;
 }
 
@@ -192,16 +286,11 @@
 ========================= */
 
 .material-card {
-  background: rgba(255,255,255,0.18);
-
+  background: rgba(255, 255, 255, 0.18);
   padding: 20px;
-
   border-radius: 20px;
-
   color: white;
-
   margin-bottom: 15px;
-
   backdrop-filter: blur(10px);
 }
 
@@ -211,21 +300,13 @@
 
 .new-badge {
   display: inline-block;
-
   background: #ff3b30;
-
   color: white;
-
   padding: 5px 12px;
-
   border-radius: 20px;
-
   font-size: 12px;
-
   font-weight: bold;
-
   margin-top: 10px;
-
   animation: pulse 1s infinite;
 }
 
@@ -241,17 +322,11 @@
 
 .delete-btn {
   background: #dc2626;
-
   color: white;
-
   border: none;
-
   padding: 8px 15px;
-
   border-radius: 10px;
-
   cursor: pointer;
-
   margin-top: 10px;
 }
 
@@ -274,53 +349,43 @@
    FOOTER
 ========================= */
 
-
-.footer{
-  margin-top:40px;
-
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-
-  text-align:center;
+.footer {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
-.developers-logo-container{
-  width:120px;
-  height:120px;
-
-  border-radius:50%;
-  overflow:hidden;
-
-  display:flex;
-  justify-content:center;
-  align-items:center;
-
-  margin-bottom:15px;
-
-  box-shadow:0 8px 20px rgba(0,0,0,0.25);
-
-  transition:0.3s ease;
+.developers-logo-container {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  transition: 0.3s ease;
 }
 
-.developers-logo-container:hover{
-  transform:scale(1.05);
+.developers-logo-container:hover {
+  transform: scale(1.05);
 }
 
-.developers-logo{
-  width:100%;
-  height:100%;
-
-  object-fit:cover;
+.developers-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.footer-text{
-  color:white;
-  font-size:15px;
-  font-weight:600;
+.footer-text {
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
 }
-
 
 /* =========================
    RESPONSIVE

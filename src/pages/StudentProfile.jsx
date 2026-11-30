@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import "./StudentProfile.css";
 import studentImg from "../assets/student.jpeg";
@@ -9,13 +10,6 @@ function StudentProfile() {
   const [darkMode, setDarkMode] = useState(
     localStorage.getItem("profileTheme") === "dark"
   );
-
-  useEffect(() => {
-    localStorage.setItem(
-      "profileTheme",
-      darkMode ? "dark" : "light"
-    );
-  }, [darkMode]);
 
   // Logged-in student
   const studentRollNo =
@@ -50,46 +44,53 @@ function StudentProfile() {
     }
   );
 
-  // Refresh download & favourite counts
+  // Save theme preference
+  useEffect(() => {
+    localStorage.setItem(
+      "profileTheme",
+      darkMode ? "dark" : "light"
+    );
+  }, [darkMode]);
+
+  // Refresh download and favourite counts
   useEffect(() => {
     const updateStats = () => {
-      const profile =
-        JSON.parse(
-          localStorage.getItem(
-            `profile_${studentRollNo}`
-          )
-        ) || student;
-
-      setStudent({
-        ...profile,
-
-        downloads:
-          Number(
+      setStudent((currentStudent) => {
+        const profile =
+          JSON.parse(
             localStorage.getItem(
-              `downloadCount_${studentRollNo}`
+              `profile_${studentRollNo}`
             )
-          ) || 0,
+          ) || currentStudent;
 
-        favourites:
-          Number(
-            localStorage.getItem(
-              `favoriteCount_${studentRollNo}`
-            )
-          ) || 0,
+        return {
+          ...profile,
+
+          downloads:
+            Number(
+              localStorage.getItem(
+                `downloadCount_${studentRollNo}`
+              )
+            ) || 0,
+
+          favourites:
+            Number(
+              localStorage.getItem(
+                `favoriteCount_${studentRollNo}`
+              )
+            ) || 0,
+        };
       });
     };
 
-    updateStats();
-
     window.addEventListener("focus", updateStats);
 
-    return () =>
-      window.removeEventListener(
-        "focus",
-        updateStats
-      );
-  }, []);
+    return () => {
+      window.removeEventListener("focus", updateStats);
+    };
+  }, [studentRollNo]);
 
+  // Save profile
   const saveProfile = () => {
     localStorage.setItem(
       `profile_${studentRollNo}`,
@@ -111,22 +112,15 @@ function StudentProfile() {
         className="theme-btn"
         onClick={() => setDarkMode(!darkMode)}
       >
-        {darkMode
-          ? "☀ Light Mode"
-          : "🌙 Dark Mode"}
+        {darkMode ? "☀ Light Mode" : "🌙 Dark Mode"}
       </button>
 
       <div className="profile-card">
-
         <div className="student-image">
-          <img
-            src={studentImg}
-            alt="Student"
-          />
+          <img src={studentImg} alt="Student" />
         </div>
 
         <div className="profile-details">
-
           <h2>{student.name}</h2>
 
           <h3>Computer Science Student</h3>
@@ -135,7 +129,6 @@ function StudentProfile() {
             <>
               <div className="profile-item">
                 <label>Name</label>
-
                 <input
                   value={student.name}
                   onChange={(e) =>
@@ -149,7 +142,6 @@ function StudentProfile() {
 
               <div className="profile-item">
                 <label>Email</label>
-
                 <input
                   value={student.email}
                   onChange={(e) =>
@@ -163,7 +155,6 @@ function StudentProfile() {
 
               <div className="profile-item">
                 <label>Roll Number</label>
-
                 <input
                   value={student.rollNo}
                   readOnly
@@ -172,7 +163,6 @@ function StudentProfile() {
 
               <div className="profile-item">
                 <label>Branch</label>
-
                 <input
                   value={student.branch}
                   onChange={(e) =>
@@ -186,7 +176,6 @@ function StudentProfile() {
 
               <div className="profile-item">
                 <label>Year</label>
-
                 <input
                   value={student.year}
                   onChange={(e) =>
@@ -221,10 +210,9 @@ function StudentProfile() {
               </div>
             </>
           )}
-                    {/* Stats */}
 
+          {/* Stats */}
           <div className="stats">
-
             <div className="stat-card">
               <h2>⬇️ {student.downloads}</h2>
               <p>Downloads</p>
@@ -234,7 +222,6 @@ function StudentProfile() {
               <h2>❤️ {student.favourites}</h2>
               <p>Favourite Files</p>
             </div>
-
           </div>
 
           <button
@@ -247,15 +234,12 @@ function StudentProfile() {
               }
             }}
           >
-            {editMode
-              ? "💾 Save Profile"
-              : "✏ Edit Profile"}
+            {editMode ? "💾 Save Profile" : "✏ Edit Profile"}
           </button>
-
         </div>
-
       </div>
 
+      {/* Footer */}
       <footer className="footer">
         <div className="developers-logo-container">
           <img
@@ -269,7 +253,6 @@ function StudentProfile() {
           © {new Date().getFullYear()} EduVault. All Rights Reserved.
         </p>
       </footer>
-
     </div>
   );
 }

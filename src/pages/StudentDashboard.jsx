@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./StudentDashboard.css";
 import developersLogo from "../assets/developers-logo.jpeg";

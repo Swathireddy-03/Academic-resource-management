@@ -3,9 +3,10 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const db = require("./db");
 const multer = require("multer");
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
+
+const db = require("./db");
 const cloudinary = require("./config/cloudinary");
 
 const app = express();
@@ -15,31 +16,51 @@ const app = express();
 // =====================================
 
 app.use(cors());
+
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // =====================================
-// CLOUDINARY MULTER CONFIGURATION
+// CLOUDINARY + MULTER CONFIGURATION
 // =====================================
 
 const storage = new CloudinaryStorage({
   cloudinary,
   params: {
     folder: "EduVault",
-    resource_type: "auto"
-  }
+    resource_type: "auto",
+  },
 });
 
-const upload = multer({ storage });
+const upload = multer({
+  storage,
+  limits: {
+    fileSize: 25 * 1024 * 1024, // 25 MB
+  },
+});
+
+// Cloudinary stores PDFs and documents using different
+// resource types. Detect the type from the uploaded URL.
+const getResourceType = (fileUrl) => {
+  if (fileUrl && fileUrl.includes("/raw/upload/")) {
+    return "raw";
+  }
+
+  if (fileUrl && fileUrl.includes("/video/upload/")) {
+    return "video";
+  }
+
+  return "image";
+};
 
 // =====================================
-// HOME / HEALTH CHECK
+// HOME ROUTE
 // =====================================
 
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "EduVault Backend is running!"
+    message: "EduVault backend is running!",
   });
 });
 
@@ -49,7 +70,8 @@ app.get("/", (req, res) => {
 
 app.get("/materials", (req, res) => {
   const sql = `
-    SELECT *
+    SELECT id, title, category, file_url, public_id,
+           description, timestamp
     FROM materials
     ORDER BY timestamp DESC
   `;
@@ -60,13 +82,13 @@ app.get("/materials", (req, res) => {
 
       return res.status(500).json({
         success: false,
-        message: "Failed to fetch materials"
+        message: "Failed to fetch materials",
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      materials: results
+      materials: results,
     });
   });
 });
@@ -75,72 +97,98 @@ app.get("/materials", (req, res) => {
 // UPLOAD MATERIAL
 // =====================================
 
-app.post("/upload", upload.single("file"), (req, res) => {
-  const { title, category, description } = req.body;
+app.post("/upload", (req, res) => {
+  upload.single("file")(req, res, (uploadError) => {
+    if (uploadError) {
+      console.error("File upload error:", uploadError.message);
 
-  if (!title || !category || !req.file) {
-    return res.status(400).json({
-      success: false,
-      message: "Title, category and file are required"
-    });
-  }
+      if (uploadError instanceof multer.MulterError) {
+        if (uploadError.code === "LIMIT_FILE_SIZE") {
+          return res.status(400).json({
+            success: false,
+            message: "File is too large. Maximum allowed size is 25 MB.",
+          });
+        }
 
-  const fileUrl = req.file.path;
-  const publicId = req.file.filename;
-
-  const sql = `
-    INSERT INTO materials
-    (title, category, file_url, public_id, description, timestamp)
-    VALUES (?, ?, ?, ?, ?, NOW())
-  `;
-
-  db.query(
-    sql,
-    [
-      title,
-      category,
-      fileUrl,
-      publicId,
-      description || null
-    ],
-    (err, result) => {
-      if (err) {
-        console.error("Upload database error:", err.message);
-
-        // Clean up the uploaded file if database insertion fails
-        cloudinary.uploader.destroy(
-          publicId,
-          { resource_type: "raw" },
-          (deleteErr) => {
-            if (deleteErr) {
-              console.error(
-                "Cloudinary cleanup error:",
-                deleteErr.message
-              );
-            }
-          }
-        );
-
-        return res.status(500).json({
+        return res.status(400).json({
           success: false,
-          message: "Failed to save material"
+          message: uploadError.message,
         });
       }
 
-      res.status(201).json({
-        success: true,
-        message: "Material uploaded successfully!",
-        material: {
-          id: result.insertId,
-          title,
-          category,
-          file_url: fileUrl,
-          public_id: publicId,
-          description: description || null
-        }
+      return res.status(502).json({
+        success: false,
+        message: "Cloudinary upload failed. Please try again.",
       });
     }
-  );
+
+    const { title, category, description } = req.body;
+
+    if (!title || !category || !req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Title, category and file are required",
+      });
+    }
+
+    const fileUrl = req.file.path;
+    const publicId = req.file.filename;
+
+    const sql = `
+      INSERT INTO materials
+      (title, category, file_url, public_id, description, timestamp)
+      VALUES (?, ?, ?, ?, ?, NOW())
+    `;
+
+    db.query(
+      sql,
+      [
+        title,
+        category,
+        fileUrl,
+        publicId,
+        description || null,
+      ],
+      (err, result) => {
+        if (err) {
+          console.error("Upload database error:", err.message);
+
+          // Remove the uploaded Cloudinary file if the
+          // database insert fails.
+          const resourceType = getResourceType(fileUrl);
+
+          cloudinary.uploader
+            .destroy(publicId, {
+              resource_type: resourceType,
+            })
+            .catch((deleteError) => {
+              console.error(
+                "Cloudinary cleanup error:",
+                deleteError.message
+              );
+            });
+
+          return res.status(500).json({
+            success: false,
+            message: "File uploaded, but saving its details failed.",
+          });
+        }
+
+        return res.status(201).json({
+          success: true,
+          message: "Material uploaded successfully!",
+          material: {
+            id: result.insertId,
+            title,
+            category,
+            file_url: fileUrl,
+            public_id: publicId,
+            description: description || null,
+          },
+        });
+      }
+    );
+  });
 });
 
 // =====================================
@@ -151,83 +199,80 @@ app.delete("/materials/:id", (req, res) => {
   const materialId = req.params.id;
 
   const selectSql = `
-    SELECT public_id
+    SELECT public_id, file_url
     FROM materials
     WHERE id = ?
   `;
 
-  db.query(selectSql, [materialId], (err, results) => {
-    if (err) {
-      console.error("Find material error:", err.message);
+  db.query(selectSql, [materialId], (selectError, results) => {
+    if (selectError) {
+      console.error("Find material error:", selectError.message);
 
       return res.status(500).json({
         success: false,
-        message: "Failed to find material"
+        message: "Failed to find material",
       });
     }
 
     if (results.length === 0) {
       return res.status(404).json({
         success: false,
-        message: "Material not found"
+        message: "Material not found",
       });
     }
 
-    const publicId = results[0].public_id;
+    const material = results[0];
 
-    const deleteFromDB = () => {
-      db.query(
-        "DELETE FROM materials WHERE id = ?",
-        [materialId],
-        (deleteErr) => {
-          if (deleteErr) {
-            console.error(
-              "Delete material error:",
-              deleteErr.message
-            );
+    const deleteFromDatabase = () => {
+      const deleteSql = "DELETE FROM materials WHERE id = ?";
 
-            return res.status(500).json({
-              success: false,
-              message: "Failed to delete material"
-            });
-          }
-
-          res.status(200).json({
-            success: true,
-            message: "Material deleted successfully"
-          });
-        }
-      );
-    };
-
-    if (!publicId) {
-      return deleteFromDB();
-    }
-
-    cloudinary.uploader.destroy(
-      publicId,
-      { resource_type: "raw" },
-      (cloudinaryErr) => {
-        if (cloudinaryErr) {
-          console.error(
-            "Cloudinary delete error:",
-            cloudinaryErr.message
-          );
+      db.query(deleteSql, [materialId], (deleteError) => {
+        if (deleteError) {
+          console.error("Delete material error:", deleteError.message);
 
           return res.status(500).json({
             success: false,
-            message: "Failed to delete material file"
+            message: "Failed to delete material from database",
           });
         }
 
-        deleteFromDB();
-      }
-    );
+        return res.status(200).json({
+          success: true,
+          message: "Material deleted successfully!",
+        });
+      });
+    };
+
+    // If there is no Cloudinary public ID, delete only the DB row.
+    if (!material.public_id) {
+      return deleteFromDatabase();
+    }
+
+    const resourceType = getResourceType(material.file_url);
+
+    cloudinary.uploader
+      .destroy(material.public_id, {
+        resource_type: resourceType,
+      })
+      .then(() => {
+        deleteFromDatabase();
+      })
+      .catch((cloudinaryError) => {
+        console.error(
+          "Cloudinary delete error:",
+          cloudinaryError.message
+        );
+
+        return res.status(500).json({
+          success: false,
+          message: "Could not delete the file from Cloudinary",
+        });
+      });
   });
 });
 
 // =====================================
-// SUBMIT CONTACT MESSAGE
+// CONTACT - SAVE MESSAGE
 // =====================================
 
 app.post("/contact", (req, res) => {
@@ -236,98 +281,93 @@ app.post("/contact", (req, res) => {
   if (!name || !email || !message) {
     return res.status(400).json({
       success: false,
-      message: "Name, email and message are required"
+      message: "Name, email and message are required",
     });
   }
 
   const sql = `
-    INSERT INTO contact_messages
-    (name, email, message)
+    INSERT INTO contact_messages (name, email, message)
     VALUES (?, ?, ?)
   `;
 
   db.query(sql, [name, email, message], (err, result) => {
     if (err) {
-      console.error("Contact insert error:", err.message);
+      console.error("Contact save error:", err.message);
 
       return res.status(500).json({
         success: false,
-        message: "Failed to submit contact message"
+        message: "Failed to save contact message",
       });
     }
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
-      message: "Contact message submitted successfully!",
-      id: result.insertId
+      message: "Message submitted successfully!",
+      id: result.insertId,
     });
   });
 });
 
 // =====================================
-// GET ALL CONTACT MESSAGES
+// CONTACT - GET ALL MESSAGES
 // =====================================
 
 app.get("/contact", (req, res) => {
   const sql = `
-    SELECT *
-    FROM contact_messages
+    SELECT * FROM contact_messages
     ORDER BY created_at DESC
   `;
 
   db.query(sql, (err, results) => {
     if (err) {
-      console.error("Fetch contacts error:", err.message);
+      console.error("Fetch contact messages error:", err.message);
 
       return res.status(500).json({
         success: false,
-        message: "Failed to fetch contact messages"
+        message: "Failed to fetch contact messages",
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      messages: results
+      messages: results,
     });
   });
 });
 
 // =====================================
-// DELETE CONTACT MESSAGE
+// CONTACT - DELETE MESSAGE
 // =====================================
 
 app.delete("/contact/:id", (req, res) => {
-  const sql = `
-    DELETE FROM contact_messages
-    WHERE id = ?
-  `;
+  const sql = "DELETE FROM contact_messages WHERE id = ?";
 
   db.query(sql, [req.params.id], (err, result) => {
     if (err) {
-      console.error("Delete contact error:", err.message);
+      console.error("Delete contact message error:", err.message);
 
       return res.status(500).json({
         success: false,
-        message: "Failed to delete contact message"
+        message: "Failed to delete contact message",
       });
     }
 
     if (result.affectedRows === 0) {
       return res.status(404).json({
         success: false,
-        message: "Contact message not found"
+        message: "Contact message not found",
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: "Contact message deleted successfully"
+      message: "Contact message deleted successfully!",
     });
   });
 });
 
 // =====================================
-// START SERVER
+// SERVER
 // =====================================
 
 const PORT = process.env.PORT || 5000;

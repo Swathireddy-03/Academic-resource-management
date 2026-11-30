@@ -1,28 +1,19 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+
 import "./Home.css";
 import developersLogo from "../assets/developers-logo.jpeg";
 
 const Home = () => {
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    setShow(true);
-  }, []);
-
   return (
-    <div className={`home-container ${show ? "show" : ""}`}>
-      
+    <div className="home-container show">
+
       {/* Hero Section */}
       <div className="hero-section">
-        <h1> Welcome to EduVault</h1>
+        <h1>Welcome to EduVault</h1>
 
         <p>
           Academic Resource Management Portal
           for students and educators.
         </p>
-
-       
       </div>
 
       {/* Features Section */}
@@ -61,19 +52,22 @@ const Home = () => {
         </div>
 
       </div>
-<footer className="footer">
-  <div className="developers-logo-container">
-    <img
-      src={developersLogo}
-      alt="Developers Logo"
-      className="developers-logo"
-    />
-  </div>
 
-  <p className="footer-text">
-    © {new Date().getFullYear()} EduVault. All Rights Reserved.
-  </p>
-</footer>
+      {/* Footer */}
+      <footer className="footer">
+        <div className="developers-logo-container">
+          <img
+            src={developersLogo}
+            alt="Developers Logo"
+            className="developers-logo"
+          />
+        </div>
+
+        <p className="footer-text">
+          © {new Date().getFullYear()} EduVault. All Rights Reserved.
+        </p>
+      </footer>
+
     </div>
   );
 };

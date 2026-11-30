@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { FaChalkboardTeacher, FaUserGraduate } from "react-icons/fa";
 import logo from "../assets/logo.jpeg";
