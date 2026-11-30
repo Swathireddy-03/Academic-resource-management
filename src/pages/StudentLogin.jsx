@@ -5,19 +5,22 @@ import "./StudentLogin.css";
 
 const API_URL = "https://academic-resource-management.onrender.com";
 
+const initialStudent = {
+  name: "",
+  rollNo: "",
+  email: "",
+  branch: "",
+  year: "",
+  password: "",
+  confirmPassword: "",
+};
+
 const StudentLogin = () => {
   const navigate = useNavigate();
 
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  const [student, setStudent] = useState({
-    name: "",
-    rollNo: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
+  const [student, setStudent] = useState(initialStudent);
 
   const updateField = (e) => {
     const { name, value } = e.target;
@@ -42,6 +45,8 @@ const StudentLogin = () => {
       if (
         !student.name.trim() ||
         !student.email.trim() ||
+        !student.branch ||
+        !student.year ||
         !student.confirmPassword
       ) {
         alert("Please fill all registration fields");
@@ -71,6 +76,8 @@ const StudentLogin = () => {
             name: student.name.trim(),
             rollNo: student.rollNo.trim(),
             email: student.email.trim(),
+            branch: student.branch,
+            year: student.year,
             password: student.password,
           }
         : {
@@ -96,11 +103,8 @@ const StudentLogin = () => {
         alert("Registration successful! Please log in.");
 
         setStudent({
-          name: "",
+          ...initialStudent,
           rollNo: student.rollNo.trim().toUpperCase(),
-          email: "",
-          password: "",
-          confirmPassword: "",
         });
 
         setIsRegister(false);
@@ -109,28 +113,28 @@ const StudentLogin = () => {
 
       const loggedInStudent = data.student;
 
+      const studentProfile = {
+        ...loggedInStudent,
+        branch: loggedInStudent.branch || "",
+        year: loggedInStudent.year || "",
+      };
+
       localStorage.setItem("isLoggedIn", "true");
       localStorage.setItem("role", "Student");
 
-      localStorage.setItem("studentRollNo", loggedInStudent.rollNo);
-      localStorage.setItem("studentName", loggedInStudent.name);
-      localStorage.setItem("studentEmail", loggedInStudent.email);
-      localStorage.setItem("studentId", String(loggedInStudent.id));
+      localStorage.setItem("studentRollNo", studentProfile.rollNo);
+      localStorage.setItem("studentName", studentProfile.name);
+      localStorage.setItem("studentEmail", studentProfile.email);
+      localStorage.setItem("studentId", String(studentProfile.id));
 
       localStorage.setItem(
         "studentProfile",
-        JSON.stringify(loggedInStudent)
+        JSON.stringify(studentProfile)
       );
 
       localStorage.setItem(
-        `profile_${loggedInStudent.rollNo}`,
-        JSON.stringify({
-          name: loggedInStudent.name,
-          email: loggedInStudent.email,
-          rollNo: loggedInStudent.rollNo,
-          branch: "",
-          year: "",
-        })
+        `profile_${studentProfile.rollNo}`,
+        JSON.stringify(studentProfile)
       );
 
       alert("Login successful!");
@@ -148,20 +152,12 @@ const StudentLogin = () => {
 
   const toggleAuthMode = () => {
     setIsRegister((previous) => !previous);
-
-    setStudent({
-      name: "",
-      rollNo: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-    });
+    setStudent(initialStudent);
   };
 
   return (
     <div className="login-container">
       <div className="login-card">
-
         <button
           type="button"
           className="back-btn"
@@ -170,16 +166,13 @@ const StudentLogin = () => {
           ← Back
         </button>
 
-        <h1>
-          {isRegister ? "Student Sign Up" : "Student Login"}
-        </h1>
+        <h1>{isRegister ? "Student Sign Up" : "Student Login"}</h1>
 
         <p className="login-subtitle">
           Academic Resource Management Portal
         </p>
 
         <form onSubmit={handleSubmit}>
-
           {isRegister && (
             <>
               <input
@@ -202,6 +195,35 @@ const StudentLogin = () => {
                 autoComplete="email"
                 required
               />
+
+              <select
+                name="branch"
+                value={student.branch}
+                onChange={updateField}
+                required
+              >
+                <option value="">Select Branch</option>
+                <option value="CSE">Computer Science and Engineering (CSE)</option>
+                <option value="IT">Information Technology (IT)</option>
+                <option value="ECE">Electronics and Communication (ECE)</option>
+                <option value="EEE">Electrical and Electronics (EEE)</option>
+                <option value="CSM">Computer Science and Machine Learning (CSM)</option>
+                <option value="CSD">Computer Science and Data Science (CSD)</option>
+                <option value="Other">Other</option>
+              </select>
+
+              <select
+                name="year"
+                value={student.year}
+                onChange={updateField}
+                required
+              >
+                <option value="">Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
             </>
           )}
 
@@ -225,9 +247,7 @@ const StudentLogin = () => {
             }
             value={student.password}
             onChange={updateField}
-            autoComplete={
-              isRegister ? "new-password" : "current-password"
-            }
+            autoComplete={isRegister ? "new-password" : "current-password"}
             required
           />
 
@@ -254,7 +274,6 @@ const StudentLogin = () => {
                 ? "Create Account"
                 : "Login"}
           </button>
-
         </form>
 
         <div className="auth-switch">
@@ -272,7 +291,6 @@ const StudentLogin = () => {
             {isRegister ? "Login Here" : "Sign Up Here"}
           </button>
         </div>
-
       </div>
     </div>
   );

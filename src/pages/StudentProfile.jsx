@@ -11,8 +11,7 @@ function StudentProfile() {
     localStorage.getItem("profileTheme") === "dark"
   );
 
-  const studentRollNo =
-    localStorage.getItem("studentRollNo") || "";
+  const studentRollNo = localStorage.getItem("studentRollNo") || "";
 
   const [student, setStudent] = useState(() => {
     const savedProfile = localStorage.getItem("studentProfile");
@@ -37,23 +36,13 @@ function StudentProfile() {
           parsedProfile?.email ||
           localStorage.getItem("studentEmail") ||
           "",
-        rollNo:
-          parsedProfile?.rollNo ||
-          studentRollNo,
+        rollNo: parsedProfile?.rollNo || studentRollNo,
         branch: parsedProfile?.branch || "",
         year: parsedProfile?.year || "",
         downloads:
-          Number(
-            localStorage.getItem(
-              `downloadCount_${studentRollNo}`
-            )
-          ) || 0,
+          Number(localStorage.getItem(`downloadCount_${studentRollNo}`)) || 0,
         favourites:
-          Number(
-            localStorage.getItem(
-              `favoriteCount_${studentRollNo}`
-            )
-          ) || 0,
+          Number(localStorage.getItem(`favoriteCount_${studentRollNo}`)) || 0,
       };
     } catch (error) {
       console.error("Profile loading error:", error);
@@ -71,10 +60,7 @@ function StudentProfile() {
   });
 
   useEffect(() => {
-    localStorage.setItem(
-      "profileTheme",
-      darkMode ? "dark" : "light"
-    );
+    localStorage.setItem("profileTheme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
   useEffect(() => {
@@ -82,17 +68,9 @@ function StudentProfile() {
       setStudent((currentStudent) => ({
         ...currentStudent,
         downloads:
-          Number(
-            localStorage.getItem(
-              `downloadCount_${studentRollNo}`
-            )
-          ) || 0,
+          Number(localStorage.getItem(`downloadCount_${studentRollNo}`)) || 0,
         favourites:
-          Number(
-            localStorage.getItem(
-              `favoriteCount_${studentRollNo}`
-            )
-          ) || 0,
+          Number(localStorage.getItem(`favoriteCount_${studentRollNo}`)) || 0,
       }));
     };
 
@@ -153,7 +131,11 @@ function StudentProfile() {
 
         <div className="profile-details">
           <h2>{student.name}</h2>
-          <h3>Computer Science Student</h3>
+
+          <h3>
+            {student.branch || "Student"}
+            {student.year ? ` • ${student.year}` : ""}
+          </h3>
 
           {editMode ? (
             <>
@@ -191,17 +173,24 @@ function StudentProfile() {
                   onChange={(e) =>
                     updateStudentField("branch", e.target.value)
                   }
+                  placeholder="Enter Branch"
                 />
               </div>
 
               <div className="profile-item">
                 <label>Year</label>
-                <input
+                <select
                   value={student.year}
                   onChange={(e) =>
                     updateStudentField("year", e.target.value)
                   }
-                />
+                >
+                  <option value="">Select Year</option>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                </select>
               </div>
             </>
           ) : (

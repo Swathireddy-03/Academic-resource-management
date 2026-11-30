@@ -228,3 +228,11 @@ input {
     font-size: 28px;
   }
 }
+.profile-item select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+}

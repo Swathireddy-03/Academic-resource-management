@@ -68,23 +68,34 @@ app.get("/", (req, res) => {
 
 app.post("/student/register", async (req, res) => {
   try {
-    const { name, rollNo, email, password } = req.body;
+    const {
+      name,
+      rollNo,
+      email,
+      password,
+      branch,
+      year,
+    } = req.body;
 
     if (
       !name?.trim() ||
       !rollNo?.trim() ||
       !email?.trim() ||
-      !password
+      !password ||
+      !branch?.trim() ||
+      !year?.trim()
     ) {
       return res.status(400).json({
         success: false,
-        message: "Please fill all fields",
+        message: "Please fill all registration fields",
       });
     }
 
     const studentName = name.trim();
     const studentRollNo = rollNo.trim().toUpperCase();
     const studentEmail = email.trim().toLowerCase();
+    const studentBranch = branch.trim();
+    const studentYear = year.trim();
 
     if (studentName.length < 2 || studentName.length > 150) {
       return res.status(400).json({
@@ -114,6 +125,20 @@ app.post("/student/register", async (req, res) => {
       });
     }
 
+    const allowedYears = [
+      "1st Year",
+      "2nd Year",
+      "3rd Year",
+      "4th Year",
+    ];
+
+    if (!allowedYears.includes(studentYear)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select a valid year",
+      });
+    }
+
     const [existing] = await db.promise().execute(
       `SELECT id FROM students
        WHERE roll_no = ? OR email = ?`,
@@ -131,13 +156,15 @@ app.post("/student/register", async (req, res) => {
 
     const [result] = await db.promise().execute(
       `INSERT INTO students
-       (name, roll_no, email, password)
-       VALUES (?, ?, ?, ?)`,
+       (name, roll_no, email, password, branch, year)
+       VALUES (?, ?, ?, ?, ?, ?)`,
       [
         studentName,
         studentRollNo,
         studentEmail,
         hashedPassword,
+        studentBranch,
+        studentYear,
       ]
     );
 
@@ -149,10 +176,12 @@ app.post("/student/register", async (req, res) => {
         name: studentName,
         rollNo: studentRollNo,
         email: studentEmail,
+        branch: studentBranch,
+        year: studentYear,
       },
     });
   } catch (error) {
-    console.error("Student registration error:", error.message);
+    console.error("Student registration error:", error);
 
     if (error.code === "ER_DUP_ENTRY") {
       return res.status(409).json({
@@ -186,7 +215,7 @@ app.post("/student/login", async (req, res) => {
     const studentRollNo = rollNo.trim().toUpperCase();
 
     const [results] = await db.promise().execute(
-      `SELECT id, name, roll_no, email, password
+      `SELECT id, name, roll_no, email, password, branch, year
        FROM students
        WHERE roll_no = ?`,
       [studentRollNo]
@@ -221,10 +250,13 @@ app.post("/student/login", async (req, res) => {
         name: student.name,
         rollNo: student.roll_no,
         email: student.email,
+        branch: student.branch || "",
+        year: student.year || "",
       },
     });
   } catch (error) {
-console.error("Student login error details:", error);
+    console.error("Student login error details:", error);
+
     return res.status(500).json({
       success: false,
       message: "Login failed. Please try again.",
