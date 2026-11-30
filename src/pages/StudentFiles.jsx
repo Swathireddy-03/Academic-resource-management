@@ -14,10 +14,8 @@ function StudentFiles() {
     localStorage.getItem("studentRollNo") || "student";
 
   const [favorites, setFavorites] = useState(() => {
-    return (
-      JSON.parse(
-        localStorage.getItem(`favorites_${studentRollNo}`) || "[]"
-      )
+    return JSON.parse(
+      localStorage.getItem(`favorites_${studentRollNo}`) || "[]"
     );
   });
 
@@ -101,7 +99,7 @@ function StudentFiles() {
       return;
     }
 
-    window.open(file.file_url, "_blank");
+    window.open(file.file_url, "_blank", "noopener,noreferrer");
   };
 
   // DOWNLOAD
@@ -111,29 +109,39 @@ function StudentFiles() {
       return;
     }
 
-    const count =
-      Number(
-        localStorage.getItem(`downloadCount_${studentRollNo}`)
-      ) || 0;
+    try {
+      const fileName = file.title || "download";
 
-    localStorage.setItem(
-      `downloadCount_${studentRollNo}`,
-      count + 1
-    );
+      // Request Cloudinary attachment delivery
+      const downloadUrl = file.file_url.replace(
+        "/upload/",
+        `/upload/fl_attachment:${encodeURIComponent(fileName)}/`
+      );
 
-    const downloadUrl = file.file_url.replace(
-      "/upload/",
-      "/upload/fl_attachment/"
-    );
+      const link = document.createElement("a");
 
-    const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
 
-    link.href = downloadUrl;
-    link.download = file.title;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
 
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      // Update download count
+      const count =
+        Number(
+          localStorage.getItem(`downloadCount_${studentRollNo}`)
+        ) || 0;
+
+      localStorage.setItem(
+        `downloadCount_${studentRollNo}`,
+        count + 1
+      );
+    } catch (error) {
+      console.error("Download error:", error);
+      alert("Unable to download this file. Please try again.");
+    }
   };
 
   return (
